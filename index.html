@@ -557,6 +557,14 @@
       overflow-y: auto;
     }
 
+    #frontOverlay {
+      z-index: 46;
+    }
+
+    #helpOverlay {
+      z-index: 50;
+    }
+
     .overlay.show {
       display: flex;
     }
@@ -884,26 +892,156 @@
       margin-bottom: 18px;
     }
 
-    /* ==================== AQUARIUM ENDING SCREEN ==================== */
-    .aquarium-wrap {
+    /* ==================== FULLSCREEN COZY HOME AQUARIUM ENDING ==================== */
+    #homeAquariumScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: none;
+      overflow: hidden;
+      background-color: #e6dac8;
+      background-image: url("assets/home-room.jpg");
+      background-position: center bottom;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    #homeAquariumScreen.show {
+      display: block;
+      animation: fadeRoom 0.55s ease;
+    }
+
+    @keyframes fadeRoom {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      #homeAquariumScreen {
+        background-image: url("assets/home-room-portrait.jpg");
+        background-position: center bottom;
+        background-size: cover;
+      }
+    }
+
+    /* Subtle warm sunlit vignette */
+    .room-sun-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 25%, rgba(255, 248, 220, 0.18), transparent 55%),
+                  linear-gradient(180deg, rgba(40, 26, 12, 0.10) 0%, transparent 18%, transparent 82%, rgba(30, 18, 8, 0.25) 100%);
+      pointer-events: none;
+    }
+
+    /* Minimal floating top bar in home view */
+    .home-top-bar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 520px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .home-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 251, 242, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(196, 162, 112, 0.45);
+      color: #4a351c;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(60, 38, 12, 0.14);
+    }
+
+    .home-sound-btn {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 251, 242, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(196, 162, 112, 0.45);
+      color: #4a351c;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(60, 38, 12, 0.14);
+    }
+
+    /* Realistic Rimless Glass Aquarium sitting directly on the oak cabinet */
+    .room-aquarium-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: 18.5%;
+      transform: translateX(-50%);
+      width: clamp(300px, 38vw, 510px);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Sleek LED aquarium light bar mounted above tank */
+    .aq-led-bar {
       position: relative;
-      margin: 12px auto 20px;
-      width: 100%;
-      max-width: 390px;
-      padding-bottom: 14px;
+      width: 78%;
+      height: 8px;
+      background: linear-gradient(180deg, #525962, #23272d);
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: 0 5px 18px rgba(110, 225, 255, 0.65);
+    }
+
+    .aq-led-bar::before,
+    .aq-led-bar::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      width: 4px;
+      height: 14px;
+      background: linear-gradient(90deg, #adb5bd, #6c757d);
+      border-radius: 2px;
+    }
+    .aq-led-bar::before { left: 12px; }
+    .aq-led-bar::after { right: 12px; }
+
+    /* Soft aqua ambient glow cast behind tank onto wall */
+    .aq-wall-glow {
+      position: absolute;
+      inset: -14px -18px 8px;
+      background: radial-gradient(ellipse at 50% 45%, rgba(115, 220, 255, 0.34), transparent 72%);
+      pointer-events: none;
+      z-index: -1;
     }
 
     .aquarium-frame {
       position: relative;
       width: 100%;
-      height: 225px;
-      border-radius: 20px;
-      border: 5px solid #2b4560;
-      background: linear-gradient(180deg, #62c5f0 0%, #2a8fc2 60%, #1d6491 100%);
+      height: clamp(195px, 24vw, 315px);
+      border-radius: 10px 10px 6px 6px;
+      border: 3.5px solid rgba(220, 246, 255, 0.85);
+      border-top: 2px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, #62c5f0 0%, #2a8fc2 60%, #195980 100%);
       box-shadow:
-        inset 0 8px 24px rgba(255, 255, 255, 0.35),
-        0 14px 32px rgba(15, 45, 80, 0.3);
+        inset 0 0 0 2px rgba(72, 175, 214, 0.45),
+        inset 0 10px 24px rgba(255, 255, 255, 0.38),
+        0 20px 36px rgba(42, 24, 8, 0.42),
+        0 6px 12px rgba(30, 18, 6, 0.38);
       overflow: hidden;
+      cursor: pointer;
     }
 
     #aquariumCanvas {
@@ -917,62 +1055,118 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(118deg,
-        rgba(255, 255, 255, 0.25) 0%,
-        rgba(255, 255, 255, 0.08) 26%,
-        transparent 34%,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.08) 22%,
+        transparent 30%,
         transparent 74%,
-        rgba(255, 255, 255, 0.14) 84%,
+        rgba(255, 255, 255, 0.16) 84%,
         transparent 94%);
       pointer-events: none;
     }
 
+    /* Dark rubber aquarium mat + realistic shadow on wooden table */
     .aquarium-base {
-      width: 94%;
-      height: 12px;
-      margin: 0 auto;
-      background: linear-gradient(180deg, #3b5570, #1f3247);
-      border-radius: 0 0 12px 12px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      width: 101%;
+      height: 7px;
+      background: linear-gradient(180deg, #2d3238, #14171a);
+      border-radius: 0 0 5px 5px;
+      box-shadow: 0 10px 18px rgba(36, 20, 6, 0.55);
     }
 
-    /* Sticky Note stuck on OUTSIDE of aquarium glass */
+    /* Sticky Note stuck on OUTSIDE front glass corner of aquarium */
     .sticky-note {
       position: absolute;
-      right: -8px;
-      bottom: -6px;
-      width: 175px;
-      background: linear-gradient(180deg, #fff380 0%, #ffe047 100%);
-      padding: 15px 12px 12px;
-      border-radius: 3px 3px 14px 3px;
+      right: -14px;
+      bottom: -10px;
+      width: 186px;
+      background: linear-gradient(175deg, #fff58a 0%, #ffe352 75%, #f6d33b 100%);
+      padding: 16px 13px 13px;
+      border-radius: 2px 3px 16px 3px;
       transform: rotate(-3.5deg);
       box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.26),
-        inset 0 -10px 16px rgba(230, 170, 0, 0.16);
-      border: 1px solid #f5cf27;
-      z-index: 6;
+        0 10px 22px rgba(24, 16, 4, 0.36),
+        inset 0 -10px 16px rgba(220, 160, 0, 0.16);
+      border: 1px solid #ecc625;
+      z-index: 9;
       text-align: center;
+      pointer-events: none;
     }
 
-    /* Tape on top of sticky note */
+    /* Translucent tape on top of sticky note */
     .sticky-note::before {
       content: "";
       position: absolute;
-      top: -8px;
+      top: -9px;
       left: 50%;
-      transform: translateX(-50%) rotate(2deg);
-      width: 48px;
-      height: 15px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(200, 200, 200, 0.45);
+      transform: translateX(-50%) rotate(2.5deg);
+      width: 52px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(215, 215, 215, 0.5);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
     .sticky-note p {
       font-family: "Comic Sans MS", "Segoe Print", "Segoe UI", cursive, sans-serif;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #4a3300;
-      line-height: 1.35;
+      line-height: 1.38;
+    }
+
+    /* Bottom action controls over the cabinet doors */
+    .home-bottom-controls {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .home-btn {
+      border: 1.5px solid rgba(255, 245, 225, 0.55);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(32, 18, 6, 0.34);
+      transition: transform 0.14s ease;
+    }
+
+    .home-btn:active {
+      transform: scale(0.95);
+    }
+
+    .home-btn-gold {
+      background: linear-gradient(180deg, #ffe066, #f59f00);
+      color: #2b1d00;
+    }
+
+    .home-btn-glass {
+      background: rgba(255, 251, 242, 0.86);
+      color: #4a351c;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .room-aquarium-anchor {
+        bottom: 14.5%;
+        width: min(86vw, 370px);
+      }
+      .aquarium-frame {
+        height: min(56vw, 245px);
+      }
+      .sticky-note {
+        width: 162px;
+        right: -6px;
+        bottom: -14px;
+      }
+      .sticky-note p {
+        font-size: 12.2px;
+      }
     }
 
     @media (max-width: 600px) {
@@ -1079,7 +1273,35 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- ==================== FRONT / LOADING / AQUARIUM OVERLAY ==================== -->
+  <!-- ==================== FULLSCREEN COZY HOME AQUARIUM ENDING ==================== -->
+  <div id="homeAquariumScreen">
+    <div class="room-sun-overlay"></div>
+
+    <div class="home-top-bar">
+      <div class="home-pill">🏠 Di Rumah • Menunggu Jam 12 Siang ☀️</div>
+      <button class="home-sound-btn" id="homeSoundBtn" title="Suara">🔊</button>
+    </div>
+
+    <div class="room-aquarium-anchor">
+      <div class="aq-wall-glow"></div>
+      <div class="aq-led-bar"></div>
+      <div class="aquarium-frame" id="aquariumFrame" title="Ketuk kaca akuarium!">
+        <canvas id="aquariumCanvas"></canvas>
+        <div class="aquarium-glass"></div>
+      </div>
+      <div class="aquarium-base"></div>
+      <div class="sticky-note">
+        <p>Tunggu aku yaa nanti aku jemput jam 12 siang ❤️</p>
+      </div>
+    </div>
+
+    <div class="home-bottom-controls">
+      <button class="home-btn home-btn-gold" id="homeReplayBtn">Main Lagi 🎣</button>
+      <button class="home-btn home-btn-glass" id="homeGuideBtn">Panduan 📖</button>
+    </div>
+  </div>
+
+  <!-- ==================== FRONT / LOADING OVERLAY ==================== -->
   <div class="overlay show" id="frontOverlay">
     <div class="panel-card" id="frontCard"></div>
   </div>
@@ -1419,11 +1641,22 @@
     const selesaiBtn = document.getElementById("selesaiBtn");
     const frontOverlay = document.getElementById("frontOverlay");
     const frontCard = document.getElementById("frontCard");
+    const homeAquariumScreen = document.getElementById("homeAquariumScreen");
+    const homeSoundBtn = document.getElementById("homeSoundBtn");
+    const homeReplayBtn = document.getElementById("homeReplayBtn");
+    const homeGuideBtn = document.getElementById("homeGuideBtn");
+    const aquariumFrame = document.getElementById("aquariumFrame");
     const catchOverlay = document.getElementById("catchOverlay");
     const catchCard = document.getElementById("catchCard");
     const helpOverlay = document.getElementById("helpOverlay");
     const closeHelpBtn = document.getElementById("closeHelpBtn");
     const toastEl = document.getElementById("toast");
+
+    // Preload realistic first-person hands holding rod + reel sprite
+    const handsSprite = new Image();
+    let handsSpriteReady = false;
+    handsSprite.onload = () => { handsSpriteReady = true; };
+    handsSprite.src = "assets/hands-rod.png";
 
     const STORAGE_KEY = "undangan_mancing_dewa_v1";
 
@@ -2298,6 +2531,32 @@
         ctx.restore();
       });
 
+      // Compute realistic hands sprite geometry + seamless upper flexible rod coordinates
+      const chargePull = state.phase === "CHARGING" ? state.castCharge * 22 : 0;
+      const shakeX = state.rodShake ? (Math.random() - 0.5) * state.rodShake : 0;
+      const reelWobbleX = (state.phase === "REELING" && state.isHolding) ? Math.cos(state.reelAngle) * 1.8 : 0;
+      const reelWobbleY = (state.phase === "REELING" && state.isHolding) ? Math.sin(state.reelAngle) * 1.8 : 0;
+
+      const spriteAspect = 749 / 720;
+      const spriteW = Math.min(W * 0.94, H * 0.54);
+      const spriteH = spriteW / spriteAspect;
+      const spriteX = W * 0.5 - spriteW * 0.50 + shakeX * 0.5 + reelWobbleX;
+      const spriteY = H - spriteH + 10 + chargePull * 0.65 + reelWobbleY;
+
+      // Exact top center of black rod stub in assets/hands-rod.png (measured: x=0.5774, y=0.0069, slope dx/dy=0.0571)
+      const stubX = spriteX + spriteW * 0.5774;
+      const stubY = spriteY + spriteH * 0.0069 + 3;
+      const stubWidth = Math.max(4.5, (6 / 720) * spriteH * 1.05);
+
+      const upperLen = Math.max(85, Math.min(165, H * 0.19));
+      const naturalTipX = stubX - upperLen * 0.0571;
+      const naturalTipY = stubY - upperLen;
+
+      const bendX = state.phase === "REELING" ? (state.bobber.x - stubX) * 0.22 : 0;
+      const bendY = state.phase === "REELING" ? (state.tension / 100) * 34 : 0;
+      const rodTipX = naturalTipX + bendX + shakeX;
+      const rodTipY = naturalTipY + bendY + chargePull * 0.35;
+
       // Aim landing preview while holding ancang-ancang (CHARGING)
       if (state.phase === "CHARGING") {
         const aimY = chargeToWaterY(state.castCharge);
@@ -2309,8 +2568,8 @@
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
-        ctx.moveTo(W * 0.54 + 18, H * 0.53 + state.castCharge * 22);
-        ctx.quadraticCurveTo((W * 0.54 + aimX) * 0.5, Math.min(H * 0.45, aimY - 75), aimX, aimY);
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.quadraticCurveTo((rodTipX + aimX) * 0.5, Math.min(rodTipY - 20, aimY - 75), aimX, aimY);
         ctx.stroke();
 
         // Target splash ring
@@ -2358,17 +2617,7 @@
         ctx.restore();
       });
 
-      // 5. Bobber, Fishing Line, Rod & Hands
-      const rodBaseX = W * 0.54;
-      const rodBaseY = H * 0.94;
-      const chargePull = state.phase === "CHARGING" ? state.castCharge * 22 : 0;
-      const shakeX = state.rodShake ? (Math.random() - 0.5) * state.rodShake : 0;
-      const bendX = state.phase === "REELING" ? (state.bobber.x - rodBaseX) * 0.14 : 0;
-      const bendY = state.phase === "REELING" ? (state.tension / 100) * 32 : 0;
-
-      const rodTipX = rodBaseX + 18 + bendX + shakeX;
-      const rodTipY = H * 0.53 + chargePull + bendY;
-
+      // 5. Bobber & Fishing Line
       const showBobber = ["CASTING", "WAITING", "BITE", "REELING"].includes(state.phase);
       if (showBobber) {
         const bx = state.bobber.x;
@@ -2429,7 +2678,7 @@
         }
       }
 
-      // 6. Layered Tapered Foreground Grass along bottom edge
+      // 6. Layered Tapered Foreground Grass along bottom edge (behind hands for realistic 3D depth)
       [0, 1, 2].forEach((layerIdx) => {
         state.grass.filter((g) => g.layer === layerIdx).forEach((g) => {
           const gx = g.xRatio * W;
@@ -2446,246 +2695,70 @@
         });
       });
 
-      // 7. First-person Fishing Rod & Hands (clean shaded game-art style)
-      drawRodAndHands(rodBaseX, rodBaseY, rodTipX, rodTipY, chargePull);
+      // 7. Realistic First-Person Hands + Dynamic Bending Upper Fishing Rod
+      drawRealisticHandsAndRod(spriteX, spriteY, spriteW, spriteH, stubX, stubY, stubWidth, rodTipX, rodTipY);
     }
 
-    function drawRodAndHands(baseX, baseY, tipX, tipY, chargePull) {
+    function drawRealisticHandsAndRod(spriteX, spriteY, spriteW, spriteH, stubX, stubY, stubWidth, tipX, tipY) {
       ctx.save();
-      const ctrlX = (baseX + tipX) * 0.52 + 6;
-      const ctrlY = (baseY + tipY) * 0.48;
 
-      function rodPoint(t) {
+      // Dynamic bending upper carbon rod shaft continuing seamlessly from hands-rod.png
+      const ctrlX = stubX - (stubY - tipY) * 0.0571 * 0.55 + (tipX - stubX) * 0.18;
+      const ctrlY = stubY - (stubY - tipY) * 0.56;
+
+      function upperPt(t) {
         const inv = 1 - t;
         return {
-          x: inv * inv * baseX + 2 * inv * t * ctrlX + t * t * tipX,
-          y: inv * inv * (baseY + 26) + 2 * inv * t * ctrlY + t * t * tipY
+          x: inv * inv * stubX + 2 * inv * t * ctrlX + t * t * tipX,
+          y: inv * inv * stubY + 2 * inv * t * ctrlY + t * t * tipY
         };
       }
 
-      // 1. Sleek Tapered Carbon Fishing Rod (thick grip -> slender tip)
-      const segs = 16;
+      const segs = 12;
       for (let i = 0; i < segs; i++) {
         const t0 = i / segs;
         const t1 = (i + 1) / segs;
-        const p0 = rodPoint(t0);
-        const p1 = rodPoint(t1);
-        const width = 10.5 * (1 - t0 * 0.72);
-        ctx.strokeStyle = i < 3 ? "#2b2f36" : "#181c22";
-        ctx.lineWidth = width;
+        const p0 = upperPt(t0);
+        const p1 = upperPt(t1);
+        const w = Math.max(2.1, stubWidth * (1 - t0 * 0.62));
+        ctx.strokeStyle = "#1d2226";
+        ctx.lineWidth = w;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
 
-        // Subtle glossy highlight along right edge of rod
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.lineWidth = Math.max(1, width * 0.22);
+        // Subtle sunlit specular sheen on carbon rod
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+        ctx.lineWidth = Math.max(0.8, w * 0.22);
         ctx.beginPath();
-        ctx.moveTo(p0.x + width * 0.2, p0.y);
-        ctx.lineTo(p1.x + width * 0.2, p1.y);
+        ctx.moveTo(p0.x + w * 0.2, p0.y);
+        ctx.lineTo(p1.x + w * 0.2, p1.y);
         ctx.stroke();
       }
 
-      // Red metallic wraps & sleek ceramic line guides (smaller toward tip)
-      [0.34, 0.52, 0.70, 0.86, 0.98].forEach((t, idx) => {
-        const p = rodPoint(t);
-        const bandW = Math.max(2.6, 6.2 - idx * 0.85);
-        // Red wrap on rod shaft
-        ctx.fillStyle = "#e03131";
+      // Red metallic ceramic line guides along upper rod
+      [0.32, 0.66, 0.97].forEach((t, idx) => {
+        const p = upperPt(t);
+        const r = Math.max(2.0, 3.8 - idx * 0.7);
+        ctx.fillStyle = "#c92a2a";
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y, bandW * 0.7, bandW * 0.95, 0.1, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r * 0.75, 0, Math.PI * 2);
         ctx.fill();
-        // Side guide ring
-        if (idx < 4) {
-          const ringR = Math.max(2.5, 5.2 - idx * 0.7);
-          ctx.strokeStyle = "#c92a2a";
-          ctx.lineWidth = 2.1;
+        if (idx < 2) {
+          ctx.strokeStyle = "#2b2f36";
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(p.x - bandW * 1.15, p.y - 1, ringR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = "rgba(255,255,255,0.45)";
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.arc(p.x - bandW * 1.15 - 0.6, p.y - 1.6, ringR * 0.65, Math.PI, Math.PI * 1.65);
+          ctx.arc(p.x - r * 1.4, p.y, r, 0, Math.PI * 2);
           ctx.stroke();
         }
       });
 
-      // 2. Detailed 3D-Shaded Reel (matching Warung Life Simulator's red/white reel!)
-      const reelPt = rodPoint(0.24);
-      const reelX = reelPt.x - 1;
-      const reelY = reelPt.y + chargePull * 0.12;
-
-      // Reel mounting bracket
-      ctx.fillStyle = "#343a40";
-      drawRoundRect(ctx, reelX - 8, reelY - 19, 16, 38, 4);
-      ctx.fill();
-
-      // Red anodized side housings
-      const redGrad = ctx.createLinearGradient(reelX - 22, reelY - 15, reelX + 22, reelY + 15);
-      redGrad.addColorStop(0, "#ff6b6b");
-      redGrad.addColorStop(0.45, "#e03131");
-      redGrad.addColorStop(1, "#9b1c1c");
-      ctx.fillStyle = redGrad;
-      drawRoundRect(ctx, reelX - 21, reelY - 15, 42, 30, 9);
-      ctx.fill();
-      ctx.strokeStyle = "#6e1414";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // White wound-line spool cylinder in center
-      const spoolGrad = ctx.createLinearGradient(reelX - 12, reelY - 13, reelX - 12, reelY + 13);
-      spoolGrad.addColorStop(0, "#dee2e6");
-      spoolGrad.addColorStop(0.35, "#ffffff");
-      spoolGrad.addColorStop(0.75, "#f1f3f5");
-      spoolGrad.addColorStop(1, "#adb5bd");
-      ctx.fillStyle = spoolGrad;
-      drawRoundRect(ctx, reelX - 12, reelY - 13, 24, 26, 5);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,0.18)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Subtle line-thread texture on spool
-      ctx.strokeStyle = "rgba(134, 142, 150, 0.28)";
-      ctx.lineWidth = 1;
-      for (let sy = -8; sy <= 8; sy += 4) {
-        ctx.beginPath();
-        ctx.moveTo(reelX - 10, reelY + sy);
-        ctx.lineTo(reelX + 10, reelY + sy);
-        ctx.stroke();
+      // Realistic first-person hands & spinning reel sprite
+      if (handsSpriteReady) {
+        ctx.drawImage(handsSprite, spriteX, spriteY, spriteW, spriteH);
       }
-
-      // Metallic crank arm & knob on left of reel
-      const crankCenterX = reelX - 21;
-      const crankCenterY = reelY;
-      const crankX = crankCenterX - 10 + Math.cos(state.reelAngle) * 7.5;
-      const crankY = crankCenterY + Math.sin(state.reelAngle) * 7.5;
-
-      ctx.strokeStyle = "#ced4da";
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(crankCenterX, crankCenterY);
-      ctx.lineTo(crankX, crankY);
-      ctx.stroke();
-      ctx.strokeStyle = "#495057";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      // Black rubber crank knob
-      ctx.fillStyle = "#2b2f36";
-      ctx.beginPath();
-      ctx.ellipse(crankX, crankY, 6.5, 4.8, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Clean Stylized First-Person Hands (Skin shading + fingers!)
-      const skinLight = "#fbd2b0";
-      const skinMid = "#ebae84";
-      const skinDark = "#c6835a";
-      const skinOutline = "#9c5f3c";
-
-      // --- LEFT ARM & HAND (pinching the reel crank) ---
-      const lxWrist = crankX - 24;
-      const lyWrist = crankY + 26;
-      const lArmGrad = ctx.createLinearGradient(baseX - 135, H + 10, lxWrist, lyWrist);
-      lArmGrad.addColorStop(0, skinDark);
-      lArmGrad.addColorStop(0.55, skinMid);
-      lArmGrad.addColorStop(1, skinLight);
-
-      // Left forearm (clean tapered sleeve-less forearm, zero twists!)
-      ctx.fillStyle = lArmGrad;
-      ctx.strokeStyle = skinOutline;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(baseX - 146, H + 16);
-      ctx.lineTo(lxWrist - 16, lyWrist + 2);
-      ctx.quadraticCurveTo(lxWrist - 2, lyWrist - 16, crankX - 4, crankY - 9);
-      ctx.quadraticCurveTo(crankX + 10, crankY - 3, crankX + 3, crankY + 9);
-      ctx.quadraticCurveTo(lxWrist + 12, lyWrist + 16, baseX - 90, H + 16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Left hand curled fingers & thumb pinching reel knob
-      // Lower curled fingers behind knob
-      ctx.fillStyle = skinDark;
-      ctx.beginPath();
-      ctx.ellipse(crankX - 4, crankY + 9, 10, 6.5, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Index finger on top of knob
-      ctx.fillStyle = skinMid;
-      ctx.beginPath();
-      ctx.ellipse(crankX - 3, crankY - 6, 12.5, 5.5, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Thumb resting cleanly on front-side of knob
-      ctx.fillStyle = skinLight;
-      ctx.beginPath();
-      ctx.ellipse(crankX - 1, crankY + 2, 11, 5.2, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // --- RIGHT ARM & HAND (gripping the fishing rod handle) ---
-      const gripPt = rodPoint(0.13);
-      const gx = gripPt.x;
-      const gy = gripPt.y;
-
-      const rArmGrad = ctx.createLinearGradient(baseX + 115, H + 16, gx, gy);
-      rArmGrad.addColorStop(0, skinDark);
-      rArmGrad.addColorStop(0.55, skinMid);
-      rArmGrad.addColorStop(1, skinLight);
-
-      // Right forearm coming cleanly from bottom-right up to rod grip
-      ctx.fillStyle = rArmGrad;
-      ctx.strokeStyle = skinOutline;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(baseX + 46, H + 16);
-      ctx.lineTo(gx - 2, gy + 24);
-      ctx.quadraticCurveTo(gx + 14, gy + 8, gx + 18, gy - 12);
-      ctx.lineTo(baseX + 106, H + 16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Right hand palm backing
-      ctx.fillStyle = skinMid;
-      ctx.beginPath();
-      ctx.ellipse(gx + 9, gy + 4, 15, 22, -0.18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // 4 wrapped fingers gripping the front of the rod handle!
-      for (let f = 0; f < 4; f++) {
-        const fy = gy - 12 + f * 9.5;
-        const fx = gx - 1 + f * 1.1;
-        const fGrad = ctx.createLinearGradient(fx - 12, fy, fx + 12, fy);
-        fGrad.addColorStop(0, skinDark);
-        fGrad.addColorStop(0.55, skinLight);
-        fGrad.addColorStop(1, skinMid);
-        ctx.fillStyle = fGrad;
-        ctx.beginPath();
-        ctx.ellipse(fx, fy, 11.5 - f * 0.4, 5.2, -0.12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = skinOutline;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // Right thumb resting comfortably along top-right of rod grip
-      ctx.fillStyle = skinLight;
-      ctx.strokeStyle = skinOutline;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(gx + 7, gy - 19, 6.2, 13, -0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
 
       ctx.restore();
     }
@@ -2863,6 +2936,8 @@
        AQUARIUM ANIMATION ON ENDING SCREEN
     ===================================================================== */
     let aquariumRAF = null;
+    let aqTapTarget = null;
+    let aqTapRipples = [];
 
     function stopAquariumAnim() {
       if (aquariumRAF) {
@@ -2884,22 +2959,31 @@
       aqCanvas.height = ah * dpr;
       aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const bubbles = Array.from({ length: 16 }, () => ({
-        x: Math.random() * aw,
+      const bubbles = Array.from({ length: 22 }, (_, idx) => ({
+        x: idx < 10 ? aw * 0.16 + (Math.random() - 0.5) * 16 : 20 + Math.random() * (aw - 40),
         y: Math.random() * ah,
-        r: 2 + Math.random() * 4.5,
-        vy: 18 + Math.random() * 24,
-        phase: Math.random() * Math.PI * 2
+        r: 1.8 + Math.random() * 4.2,
+        vy: 18 + Math.random() * 28,
+        phase: Math.random() * Math.PI * 2,
+        fromStone: idx < 10
       }));
 
-      const aqSparkles = Array.from({ length: 10 }, () => ({
+      const aqSparkles = Array.from({ length: 14 }, () => ({
         x: aw * 0.5,
         y: ah * 0.45,
         life: Math.random()
       }));
 
+      const pebbles = Array.from({ length: 18 }, (_, i) => ({
+        x: (i / 17) * aw + ((i * 19) % 14) - 7,
+        y: ah - 10 - (i % 3) * 5,
+        rx: 7 + (i * 5) % 8,
+        ry: 4 + (i % 3) * 2,
+        c: i % 3 === 0 ? "#b89b72" : i % 3 === 1 ? "#8d7963" : "#d4b98c"
+      }));
+
       let fishX = aw * 0.45;
-      let fishY = ah * 0.45;
+      let fishY = ah * 0.44;
       let fishDir = 1;
       let prevT = performance.now();
 
@@ -2908,70 +2992,99 @@
         aCtx.translate(x, y);
         aCtx.scale(dir, 1);
 
-        const tailWag = Math.sin(t * 7) * 8;
+        const tailWag = Math.sin(t * 6.5) * 9;
 
-        // Golden glow aura
-        const glow = aCtx.createRadialGradient(0, 0, 6, 0, 0, 56);
-        glow.addColorStop(0, "rgba(255, 232, 128, 0.55)");
+        // Golden aura glow
+        const glow = aCtx.createRadialGradient(0, 0, 8, 0, 0, 62);
+        glow.addColorStop(0, "rgba(255, 236, 140, 0.58)");
+        glow.addColorStop(0.55, "rgba(255, 212, 59, 0.18)");
         glow.addColorStop(1, "rgba(255, 212, 59, 0)");
         aCtx.fillStyle = glow;
         aCtx.beginPath();
-        aCtx.arc(0, 0, 56, 0, Math.PI * 2);
+        aCtx.arc(0, 0, 62, 0, Math.PI * 2);
         aCtx.fill();
 
-        // Flowing celestial tail
-        aCtx.fillStyle = "#fcc419";
+        // Flowing translucent celestial veil tail
+        const tailGrad = aCtx.createLinearGradient(-24, 0, -64, 0);
+        tailGrad.addColorStop(0, "#fcc419");
+        tailGrad.addColorStop(0.65, "#ffe066");
+        tailGrad.addColorStop(1, "rgba(255, 249, 219, 0.72)");
+        aCtx.fillStyle = tailGrad;
         aCtx.strokeStyle = "#b45309";
-        aCtx.lineWidth = 1.6;
+        aCtx.lineWidth = 1.4;
         aCtx.beginPath();
         aCtx.moveTo(-26, 0);
-        aCtx.quadraticCurveTo(-48, -22 + tailWag, -56, -6 + tailWag);
-        aCtx.quadraticCurveTo(-42, 0, -56, 14 + tailWag);
-        aCtx.quadraticCurveTo(-40, 24 + tailWag, -26, 4);
+        aCtx.quadraticCurveTo(-50, -25 + tailWag, -62, -7 + tailWag);
+        aCtx.quadraticCurveTo(-45, 0, -62, 16 + tailWag);
+        aCtx.quadraticCurveTo(-44, 27 + tailWag, -26, 5);
         aCtx.closePath();
         aCtx.fill();
         aCtx.stroke();
 
-        // Top fin
-        aCtx.fillStyle = "#ffe066";
+        // Top celestial dorsal fin
+        aCtx.fillStyle = "rgba(255, 224, 102, 0.9)";
         aCtx.beginPath();
-        aCtx.moveTo(-14, -14);
-        aCtx.quadraticCurveTo(2, -32, 14, -14);
+        aCtx.moveTo(-16, -14);
+        aCtx.quadraticCurveTo(2, -35 + tailWag * 0.25, 16, -14);
         aCtx.closePath();
         aCtx.fill();
         aCtx.stroke();
 
-        // Body
-        const bodyGrad = aCtx.createLinearGradient(-28, -16, 30, 16);
-        bodyGrad.addColorStop(0, "#f59f00");
-        bodyGrad.addColorStop(0.5, "#ffd43b");
-        bodyGrad.addColorStop(1, "#fff3bf");
+        // Lower fin
+        aCtx.beginPath();
+        aCtx.moveTo(-10, 14);
+        aCtx.quadraticCurveTo(2, 29, 12, 14);
+        aCtx.closePath();
+        aCtx.fill();
+        aCtx.stroke();
+
+        // Metallic golden body
+        const bodyGrad = aCtx.createLinearGradient(-28, -18, 30, 18);
+        bodyGrad.addColorStop(0, "#e67700");
+        bodyGrad.addColorStop(0.35, "#fcc419");
+        bodyGrad.addColorStop(0.75, "#ffe066");
+        bodyGrad.addColorStop(1, "#fff9db");
         aCtx.fillStyle = bodyGrad;
         aCtx.beginPath();
-        aCtx.ellipse(2, 0, 30, 17, 0, 0, Math.PI * 2);
+        aCtx.ellipse(2, 0, 32, 18, 0, 0, Math.PI * 2);
         aCtx.fill();
         aCtx.stroke();
 
-        // Tiny crown
+        // Shimmering scales
+        aCtx.strokeStyle = "rgba(255, 250, 225, 0.78)";
+        aCtx.lineWidth = 1.4;
+        [-10, -1, 8].forEach((sx) => {
+          aCtx.beginPath();
+          aCtx.arc(sx, -2, 6, -0.7, 0.7);
+          aCtx.stroke();
+        });
+
+        // Tiny royal deity crown
         aCtx.fillStyle = "#ffe066";
+        aCtx.strokeStyle = "#b45309";
+        aCtx.lineWidth = 1.4;
         aCtx.beginPath();
-        aCtx.moveTo(6, -15);
-        aCtx.lineTo(9, -24);
-        aCtx.lineTo(14, -18);
-        aCtx.lineTo(18, -26);
-        aCtx.lineTo(22, -16);
+        aCtx.moveTo(6, -16);
+        aCtx.lineTo(9, -26);
+        aCtx.lineTo(14, -19);
+        aCtx.lineTo(18, -28);
+        aCtx.lineTo(22, -17);
         aCtx.closePath();
         aCtx.fill();
         aCtx.stroke();
 
-        // Eye
+        // Eye & friendly smile
         aCtx.fillStyle = "#fff";
         aCtx.beginPath();
-        aCtx.arc(18, -3, 4.2, 0, Math.PI * 2);
+        aCtx.arc(19, -3, 4.4, 0, Math.PI * 2);
         aCtx.fill();
         aCtx.fillStyle = "#1e293b";
         aCtx.beginPath();
-        aCtx.arc(19.2, -3, 2.2, 0, Math.PI * 2);
+        aCtx.arc(20.2, -3, 2.3, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = "#fff";
+        aCtx.beginPath();
+        aCtx.arc(21, -4, 0.9, 0, Math.PI * 2);
         aCtx.fill();
 
         aCtx.restore();
@@ -2982,92 +3095,160 @@
         prevT = now;
         const t = now / 1000;
 
-        // Water background
+        // Illuminated aqua water background
         const bg = aCtx.createLinearGradient(0, 0, 0, ah);
-        bg.addColorStop(0, "#66d1f7");
-        bg.addColorStop(0.6, "#2c95c7");
-        bg.addColorStop(1, "#185d87");
+        bg.addColorStop(0, "#7ee0ff");
+        bg.addColorStop(0.28, "#39afd9");
+        bg.addColorStop(0.72, "#1f7eae");
+        bg.addColorStop(1, "#134e70");
         aCtx.fillStyle = bg;
         aCtx.fillRect(0, 0, aw, ah);
 
-        // Light rays from top
+        // Gently waving water surface line at top
+        aCtx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        aCtx.beginPath();
+        aCtx.moveTo(0, 0);
+        aCtx.lineTo(aw, 0);
+        for (let x = aw; x >= 0; x -= 16) {
+          aCtx.lineTo(x, 10 + Math.sin(x * 0.04 + t * 2.5) * 2.5);
+        }
+        aCtx.closePath();
+        aCtx.fill();
+
+        // LED light shafts from top
         aCtx.save();
-        for (let i = 0; i < 3; i++) {
-          const rx = aw * (0.2 + i * 0.28) + Math.sin(t + i) * 8;
-          const rg = aCtx.createLinearGradient(rx, 0, rx + 24, ah * 0.78);
-          rg.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+        for (let i = 0; i < 4; i++) {
+          const rx = aw * (0.16 + i * 0.22) + Math.sin(t * 1.1 + i) * 7;
+          const rg = aCtx.createLinearGradient(rx, 0, rx + 26, ah * 0.84);
+          rg.addColorStop(0, "rgba(255, 255, 255, 0.24)");
           rg.addColorStop(1, "rgba(255, 255, 255, 0)");
           aCtx.fillStyle = rg;
           aCtx.beginPath();
-          aCtx.moveTo(rx - 18, 0);
-          aCtx.lineTo(rx + 18, 0);
-          aCtx.lineTo(rx + 46, ah * 0.8);
-          aCtx.lineTo(rx - 4, ah * 0.8);
+          aCtx.moveTo(rx - 16, 0);
+          aCtx.lineTo(rx + 16, 0);
+          aCtx.lineTo(rx + 46, ah * 0.85);
+          aCtx.lineTo(rx - 6, ah * 0.85);
           aCtx.closePath();
           aCtx.fill();
         }
         aCtx.restore();
 
-        // Sandy aquarium floor & pebbles
-        aCtx.fillStyle = "#e6c994";
-        aCtx.beginPath();
-        aCtx.moveTo(0, ah - 26);
-        aCtx.quadraticCurveTo(aw * 0.3, ah - 34, aw * 0.65, ah - 24);
-        aCtx.quadraticCurveTo(aw * 0.85, ah - 20, aw, ah - 28);
-        aCtx.lineTo(aw, ah);
-        aCtx.lineTo(0, ah);
-        aCtx.closePath();
-        aCtx.fill();
-
-        // Swaying aquatic plants
-        [0.12, 0.2, 0.78, 0.86].forEach((xr, idx) => {
+        // Back swaying aquatic plants
+        [0.09, 0.14, 0.24, 0.74, 0.83, 0.90].forEach((xr, idx) => {
           const px = aw * xr;
-          const h = 48 + (idx % 2) * 20;
-          aCtx.strokeStyle = idx % 2 === 0 ? "#2f9e44" : "#40c057";
-          aCtx.lineWidth = 6;
+          const h = 58 + (idx % 3) * 26;
+          aCtx.strokeStyle = idx % 2 === 0 ? "#24823b" : "#37b24d";
+          aCtx.lineWidth = 6.5;
           aCtx.lineCap = "round";
           aCtx.beginPath();
           aCtx.moveTo(px, ah - 18);
           aCtx.quadraticCurveTo(
-            px + Math.sin(t * 2 + idx) * 10,
+            px + Math.sin(t * 1.8 + idx) * 11,
             ah - 18 - h * 0.5,
-            px + Math.sin(t * 2 + idx + 1) * 14,
+            px + Math.sin(t * 1.8 + idx + 1.1) * 15,
             ah - 18 - h
           );
           aCtx.stroke();
         });
 
-        // Swim Golden Deity Fish
-        fishX += fishDir * 44 * dt;
-        fishY = ah * 0.43 + Math.sin(t * 1.9) * 16;
-        if (fishX > aw - 70) fishDir = -1;
-        if (fishX < 70) fishDir = 1;
+        // Sculpted aquascape driftwood piece on left-center
+        aCtx.strokeStyle = "#6e472b";
+        aCtx.lineWidth = 10;
+        aCtx.lineCap = "round";
+        aCtx.beginPath();
+        aCtx.moveTo(aw * 0.22, ah - 16);
+        aCtx.quadraticCurveTo(aw * 0.34, ah - 42, aw * 0.45, ah - 56);
+        aCtx.stroke();
+        aCtx.lineWidth = 6;
+        aCtx.beginPath();
+        aCtx.moveTo(aw * 0.33, ah - 36);
+        aCtx.quadraticCurveTo(aw * 0.38, ah - 60, aw * 0.34, ah - 74);
+        aCtx.stroke();
+
+        // Natural sandy substrate + river pebbles
+        const sandGrad = aCtx.createLinearGradient(0, ah - 32, 0, ah);
+        sandGrad.addColorStop(0, "#ebd4a3");
+        sandGrad.addColorStop(1, "#c8a972");
+        aCtx.fillStyle = sandGrad;
+        aCtx.beginPath();
+        aCtx.moveTo(0, ah - 24);
+        aCtx.quadraticCurveTo(aw * 0.3, ah - 34, aw * 0.62, ah - 22);
+        aCtx.quadraticCurveTo(aw * 0.84, ah - 18, aw, ah - 28);
+        aCtx.lineTo(aw, ah);
+        aCtx.lineTo(0, ah);
+        aCtx.closePath();
+        aCtx.fill();
+
+        pebbles.forEach((p) => {
+          aCtx.fillStyle = p.c;
+          aCtx.beginPath();
+          aCtx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+          aCtx.fill();
+        });
+
+        // Fish movement (curiously swims toward tapped glass point, otherwise peaceful patrol!)
+        if (aqTapTarget) {
+          const dx = aqTapTarget.x - fishX;
+          const dy = aqTapTarget.y - fishY;
+          const d = Math.hypot(dx, dy);
+          if (d > 14) {
+            fishDir = dx >= 0 ? 1 : -1;
+            fishX += (dx / d) * 86 * dt;
+            fishY += (dy / d) * 72 * dt;
+          } else {
+            aqTapTarget = null;
+          }
+        } else {
+          fishX += fishDir * 44 * dt;
+          const desiredY = ah * 0.42 + Math.sin(t * 1.7) * 18;
+          fishY += (desiredY - fishY) * Math.min(1, dt * 3);
+          if (fishX > aw - 74) fishDir = -1;
+          if (fishX < 74) fishDir = 1;
+        }
+        fishX = Math.max(58, Math.min(aw - 58, fishX));
+        fishY = Math.max(46, Math.min(ah - 58, fishY));
         drawAquariumFish(fishX, fishY, fishDir, t);
 
-        // Golden shimmer sparkles trailing fish
+        // Tap glass ripples
+        for (let i = aqTapRipples.length - 1; i >= 0; i--) {
+          const rp = aqTapRipples[i];
+          rp.r += 54 * dt;
+          rp.a -= 1.4 * dt;
+          if (rp.a <= 0) {
+            aqTapRipples.splice(i, 1);
+          } else {
+            aCtx.strokeStyle = `rgba(255, 250, 210, ${rp.a})`;
+            aCtx.lineWidth = 2;
+            aCtx.beginPath();
+            aCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            aCtx.stroke();
+          }
+        }
+
+        // Golden sparkles trailing Ikan Dewa Emas
         aqSparkles.forEach((sp) => {
-          sp.life -= dt * 0.85;
+          sp.life -= dt * 0.8;
           if (sp.life <= 0) {
-            sp.x = fishX - fishDir * (14 + Math.random() * 24);
-            sp.y = fishY + (Math.random() - 0.5) * 20;
+            sp.x = fishX - fishDir * (16 + Math.random() * 26);
+            sp.y = fishY + (Math.random() - 0.5) * 24;
             sp.life = 1;
           }
           aCtx.fillStyle = `rgba(255, 249, 219, ${sp.life})`;
           aCtx.beginPath();
-          aCtx.arc(sp.x, sp.y - (1 - sp.life) * 14, 2.4 * sp.life, 0, Math.PI * 2);
+          aCtx.arc(sp.x, sp.y - (1 - sp.life) * 16, 2.5 * sp.life, 0, Math.PI * 2);
           aCtx.fill();
         });
 
         // Rising bubbles
         bubbles.forEach((b) => {
           b.y -= b.vy * dt;
-          if (b.y < -8) {
+          if (b.y < 8) {
             b.y = ah - 22;
-            b.x = 20 + Math.random() * (aw - 40);
+            b.x = b.fromStone ? aw * 0.16 + (Math.random() - 0.5) * 14 : 20 + Math.random() * (aw - 40);
           }
-          const bx = b.x + Math.sin(t * 3 + b.phase) * 4;
-          aCtx.strokeStyle = "rgba(255, 255, 255, 0.65)";
-          aCtx.lineWidth = 1.3;
+          const bx = b.x + Math.sin(t * 3 + b.phase) * 3.5;
+          aCtx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+          aCtx.lineWidth = 1.25;
           aCtx.beginPath();
           aCtx.arc(bx, b.y, b.r, 0, Math.PI * 2);
           aCtx.stroke();
@@ -3077,6 +3258,24 @@
       }
       aquariumRAF = requestAnimationFrame(tickAq);
     }
+
+    // Tap glass aquarium -> Ikan Dewa swims over curiously!
+    aquariumFrame.addEventListener("pointerdown", (e) => {
+      Sound.ensureCtx();
+      Sound.startAmbience();
+      Sound.playClick();
+      const rect = aquariumFrame.getBoundingClientRect();
+      const tx = e.clientX - rect.left;
+      const ty = e.clientY - rect.top;
+      aqTapTarget = { x: tx, y: ty };
+      aqTapRipples.push({ x: tx, y: ty, r: 4, a: 0.95 });
+    });
+
+    window.addEventListener("resize", () => {
+      if (homeAquariumScreen.classList.contains("show")) {
+        requestAnimationFrame(startAquariumAnim);
+      }
+    });
 
     /* =====================================================================
        FRONT / LOADING / AQUARIUM SCREEN RENDERING
@@ -3115,44 +3314,16 @@
     function showFrontScreen() {
       cleanupDodgeBtn();
       hud.classList.remove("active");
-      frontOverlay.classList.add("show");
 
       if (state.completed) {
-        frontCard.innerHTML = `
-          <div class="badge-noon" style="background:#fff3bf;color:#9c5700;border-color:#ffd43b;">👑 Koleksi Ikan Dewa Emas</div>
-          <h1>Akuarium Ikan Dewa</h1>
-          <p class="panel-sub">Ikan dewa emasmu lagi berenang santai sambil nunggu jam makan siang ✨</p>
-          <div class="aquarium-wrap">
-            <div class="aquarium-frame">
-              <canvas id="aquariumCanvas"></canvas>
-              <div class="aquarium-glass"></div>
-            </div>
-            <div class="aquarium-base"></div>
-            <div class="sticky-note">
-              <p>Tunggu aku yaa nanti aku jemput jam 12 siang ❤️</p>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-gold" id="btnReplay">Main Lagi 🎣</button>
-            <button class="btn btn-secondary" id="btnShowGuide">Panduan</button>
-          </div>
-        `;
+        frontOverlay.classList.remove("show");
+        homeAquariumScreen.classList.add("show");
+        homeSoundBtn.textContent = Sound.isEnabled() ? "🔊" : "🔇";
         requestAnimationFrame(startAquariumAnim);
-
-        document.getElementById("btnReplay").onclick = () => {
-          Sound.ensureCtx();
-          Sound.startAmbience();
-          Sound.playClick();
-          stopAquariumAnim();
-          startNewGame();
-        };
-
-        document.getElementById("btnShowGuide").onclick = () => {
-          Sound.playClick();
-          helpOverlay.classList.add("show");
-        };
       } else {
         stopAquariumAnim();
+        homeAquariumScreen.classList.remove("show");
+        frontOverlay.classList.add("show");
         frontCard.innerHTML = `
           <div class="badge-noon">☀️ 11.15 WIB • Siang Cerah</div>
           <h1>Mancing Siang Hari 🎣</h1>
@@ -3176,6 +3347,8 @@
     }
 
     function startNewGame() {
+      stopAquariumAnim();
+      homeAquariumScreen.classList.remove("show");
       frontOverlay.classList.remove("show");
       hud.classList.add("active");
       state.stage = 0;
@@ -3186,13 +3359,35 @@
     }
 
     /* =====================================================================
-       HUD BUTTONS
+       HUD & HOME AQUARIUM BUTTONS
     ===================================================================== */
+    function syncSoundIcons(on) {
+      const icon = on ? "🔊" : "🔇";
+      soundBtn.textContent = icon;
+      homeSoundBtn.textContent = icon;
+    }
+
     soundBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       Sound.ensureCtx();
-      const on = Sound.toggle();
-      soundBtn.textContent = on ? "🔊" : "🔇";
+      syncSoundIcons(Sound.toggle());
+    });
+
+    homeSoundBtn.addEventListener("click", () => {
+      Sound.ensureCtx();
+      syncSoundIcons(Sound.toggle());
+    });
+
+    homeReplayBtn.addEventListener("click", () => {
+      Sound.ensureCtx();
+      Sound.startAmbience();
+      Sound.playClick();
+      startNewGame();
+    });
+
+    homeGuideBtn.addEventListener("click", () => {
+      Sound.playClick();
+      helpOverlay.classList.add("show");
     });
 
     helpBtn.addEventListener("click", (e) => {
