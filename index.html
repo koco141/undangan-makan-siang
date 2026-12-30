@@ -168,11 +168,11 @@
     /* Left side buttons (Selesai & Umpan) */
     .hud-left-controls {
       position: absolute;
-      top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+      top: calc(max(10px, env(safe-area-inset-top)) + 56px);
       left: max(12px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       pointer-events: auto;
     }
 
@@ -181,8 +181,8 @@
       color: #2b2100;
       border: 2px solid #fff3bf;
       border-radius: 12px;
-      padding: 8px 18px;
-      font-size: clamp(12px, 3vw, 15px);
+      padding: 7px 16px;
+      font-size: clamp(12px, 3vw, 14px);
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
@@ -198,8 +198,8 @@
       color: #edf2ff;
       border: 1.5px solid rgba(255, 255, 255, 0.14);
       border-radius: 11px;
-      padding: 7px 14px;
-      font-size: clamp(11px, 2.5vw, 13px);
+      padding: 6px 12px;
+      font-size: clamp(10.5px, 2.5vw, 12.5px);
       font-weight: 700;
       text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
@@ -208,16 +208,16 @@
     /* Right Clock Widget (11.15 WIB) */
     .hud-clock {
       position: absolute;
-      top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+      top: calc(max(10px, env(safe-area-inset-top)) + 56px);
       right: max(12px, env(safe-area-inset-right));
       background: var(--navy);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 14px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       color: #fff;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     }
 
@@ -975,13 +975,16 @@
       line-height: 1.35;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 600px) {
       .hud-center {
-        top: calc(max(10px, env(safe-area-inset-top)) + 116px);
+        top: calc(max(10px, env(safe-area-inset-top)) + 144px);
         width: 90vw;
       }
+      .status-text {
+        font-size: clamp(14px, 4vw, 17px);
+      }
       .distance-widget {
-        bottom: max(14px, env(safe-area-inset-bottom));
+        bottom: max(16px, env(safe-area-inset-bottom));
         right: 8px;
       }
       .dist-labels {
@@ -1535,40 +1538,68 @@
 
     function initEnvironment() {
       state.clouds = [
-        { x: 0.14, y: 0.11, s: 1.0, spd: 0.004 },
-        { x: 0.48, y: 0.08, s: 1.25, spd: 0.003 },
-        { x: 0.82, y: 0.13, s: 0.9, spd: 0.0045 }
+        { x: 0.14, y: 0.11, s: 0.95, spd: 0.0035 },
+        { x: 0.48, y: 0.08, s: 1.15, spd: 0.0026 },
+        { x: 0.84, y: 0.14, s: 0.85, spd: 0.004 }
       ];
 
-      state.trees = [];
-      for (let i = -1; i <= 14; i++) {
-        state.trees.push({
-          xRatio: i / 13,
-          r: 28 + (i * 17) % 24,
-          h: 18 + (i * 13) % 22,
-          hue: i % 2 === 0 ? "#2f7d32" : "#3b8c3b",
-          hi: i % 2 === 0 ? "#4caf50" : "#5cb85c"
-        });
-      }
+      // Natural clustered cartoon trees with gaps like Warung Life Simulator
+      const treeSpots = [
+        { x: 0.04, r: 34, h: 28, back: true },
+        { x: 0.12, r: 28, h: 18, back: false },
+        { x: 0.21, r: 38, h: 34, back: true },
+        { x: 0.28, r: 25, h: 16, back: false },
+        { x: 0.44, r: 32, h: 26, back: true },
+        { x: 0.52, r: 24, h: 15, back: false },
+        { x: 0.68, r: 36, h: 30, back: true },
+        { x: 0.77, r: 29, h: 20, back: false },
+        { x: 0.88, r: 35, h: 28, back: true },
+        { x: 0.96, r: 27, h: 17, back: false }
+      ];
+      state.trees = treeSpots.map((t, i) => ({
+        xRatio: t.x,
+        r: t.r,
+        h: t.h,
+        back: t.back,
+        dark: t.back ? "#1f5a27" : "#286e2d",
+        mid: t.back ? "#2f7c33" : "#3d943c",
+        hi: t.back ? "#55ad46" : "#70c452",
+        seed: i * 1.7
+      }));
 
+      // Natural varied riverbank boulders/pebbles
       state.rocks = [];
-      for (let i = 0; i < 28; i++) {
+      let rxCursor = -0.02;
+      let idx = 0;
+      while (rxCursor < 1.05) {
+        const rx = 14 + (idx * 13) % 14;
+        const ry = 8 + (idx * 7) % 6;
         state.rocks.push({
-          xRatio: i / 27,
-          rx: 16 + (i * 11) % 12,
-          ry: 9 + (i * 7) % 6,
-          shade: i % 3 === 0 ? "#c99b84" : i % 3 === 1 ? "#b88972" : "#d6aa94"
+          xRatio: rxCursor,
+          rx,
+          ry,
+          yOff: ((idx % 3) - 1) * 2.5,
+          base: idx % 3 === 0 ? "#c4967c" : idx % 3 === 1 ? "#b08269" : "#cfa38a",
+          dark: idx % 3 === 0 ? "#966b54" : "#875f4a"
         });
+        rxCursor += 0.042 + ((idx * 11) % 5) * 0.006;
+        idx++;
       }
 
+      // Layered organic tapered grass blades (heavier on sides, softer in center)
       state.grass = [];
-      for (let i = 0; i < 72; i++) {
+      for (let i = 0; i < 88; i++) {
+        const xr = (i + (Math.sin(i * 12.7) * 0.35)) / 87;
+        const edgeBoost = 1 + Math.abs(xr - 0.5) * 0.95;
+        const layer = i % 3; // 0 = back dark, 1 = mid, 2 = front bright
         state.grass.push({
-          xRatio: i / 71,
-          h: 34 + (i * 19) % 34,
-          lean: ((i % 5) - 2) * 5,
-          phase: i * 0.45,
-          color: i % 2 === 0 ? "#389e2e" : "#52b738"
+          xRatio: xr,
+          h: (22 + ((i * 23) % 30)) * edgeBoost,
+          w: 4 + (i % 3) * 1.6,
+          lean: ((i % 7) - 3) * 5.5,
+          phase: i * 0.55,
+          layer,
+          color: layer === 0 ? "#246624" : layer === 1 ? "#37922e" : "#5ac23e"
         });
       }
 
@@ -2081,114 +2112,188 @@
       ctx.closePath();
       ctx.fill();
 
-      // 2. Far bank grass strip
-      const bankTop = wb.top - 42;
+      // 2. Far bank grass strip with sunny meadow slope
+      const bankTop = wb.top - 48;
       const bankGrad = ctx.createLinearGradient(0, bankTop, 0, wb.top);
-      bankGrad.addColorStop(0, "#70a845");
-      bankGrad.addColorStop(1, "#558a34");
+      bankGrad.addColorStop(0, "#7db84e");
+      bankGrad.addColorStop(0.55, "#5e9739");
+      bankGrad.addColorStop(1, "#49792c");
       ctx.fillStyle = bankGrad;
-      ctx.fillRect(0, bankTop, W, 42);
+      ctx.fillRect(0, bankTop, W, 50);
 
-      // Puffy rounded cartoon trees along far bank (just like screenshot!)
-      state.trees.forEach((t) => {
-        const tx = t.xRatio * W;
-        const ty = bankTop + 4;
-        // Shadow canopy
-        ctx.fillStyle = t.hue;
-        ctx.beginPath();
-        ctx.arc(tx, ty - t.h * 0.7, t.r, 0, Math.PI * 2);
-        ctx.arc(tx - t.r * 0.65, ty - t.h * 0.2, t.r * 0.78, 0, Math.PI * 2);
-        ctx.arc(tx + t.r * 0.65, ty - t.h * 0.25, t.r * 0.8, 0, Math.PI * 2);
-        ctx.fill();
-        // Sunlit top highlight
-        ctx.fillStyle = t.hi;
-        ctx.beginPath();
-        ctx.arc(tx - t.r * 0.15, ty - t.h * 0.9, t.r * 0.62, 0, Math.PI * 2);
-        ctx.fill();
+      // Puffy layered cartoon trees (back clusters first, then foreground bushes)
+      const treeScale = Math.max(0.85, Math.min(1.25, W / 460));
+      [true, false].forEach((isBackLayer) => {
+        state.trees.filter((t) => t.back === isBackLayer).forEach((t) => {
+          const tx = t.xRatio * W;
+          const ty = bankTop + (isBackLayer ? 2 : 12);
+          const r = t.r * treeScale;
+          const h = t.h * treeScale;
+
+          // Soft shadow on meadow beneath tree
+          ctx.fillStyle = "rgba(24, 64, 24, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(tx, ty + 6, r * 1.15, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dark shaded lower canopy
+          ctx.fillStyle = t.dark;
+          ctx.beginPath();
+          ctx.arc(tx - r * 0.65, ty - h * 0.12, r * 0.72, 0, Math.PI * 2);
+          ctx.arc(tx + r * 0.62, ty - h * 0.14, r * 0.76, 0, Math.PI * 2);
+          ctx.arc(tx, ty - h * 0.55, r * 0.92, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mid lush canopy puffs
+          ctx.fillStyle = t.mid;
+          ctx.beginPath();
+          ctx.arc(tx - r * 0.45, ty - h * 0.32, r * 0.68, 0, Math.PI * 2);
+          ctx.arc(tx + r * 0.42, ty - h * 0.36, r * 0.66, 0, Math.PI * 2);
+          ctx.arc(tx, ty - h * 0.72, r * 0.82, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bright midday sunlit top foliage tufts
+          ctx.fillStyle = t.hi;
+          ctx.beginPath();
+          ctx.arc(tx + r * 0.12, ty - h * 0.92, r * 0.52, 0, Math.PI * 2);
+          ctx.arc(tx - r * 0.35, ty - h * 0.58, r * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+        });
       });
 
-      // Small reeds on far bank
-      ctx.strokeStyle = "#2d5a20";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 36; i++) {
-        const rx = (i / 35) * W;
+      // Small varied reeds on far bank
+      ctx.strokeStyle = "#316322";
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 32; i++) {
+        const rx = ((i * 37) % 100) / 100 * W;
+        const rh = 10 + (i % 4) * 4;
         ctx.beginPath();
-        ctx.moveTo(rx, wb.top - 5);
-        ctx.lineTo(rx + ((i % 3) - 1) * 4, wb.top - 18 - (i % 4) * 3);
+        ctx.moveTo(rx, wb.top - 6);
+        ctx.quadraticCurveTo(rx + ((i % 3) - 1) * 3, wb.top - 6 - rh * 0.6, rx + ((i % 5) - 2) * 3, wb.top - 6 - rh);
         ctx.stroke();
       }
 
-      // Pebbles/rocks along far riverbank (matching screenshot!)
-      state.rocks.forEach((r) => {
-        const rx = r.xRatio * W;
-        const ry = wb.top - 2;
-        ctx.fillStyle = r.shade;
-        ctx.beginPath();
-        ctx.ellipse(rx, ry, r.rx, r.ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.beginPath();
-        ctx.ellipse(rx - r.rx * 0.2, ry - r.ry * 0.25, r.rx * 0.45, r.ry * 0.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 3. Sunny Daytime River
+      // 3. Sunny Daytime River (drawn before pebbles so pebbles sit nicely on shoreline)
       const waterGrad = ctx.createLinearGradient(0, wb.top, 0, H);
-      waterGrad.addColorStop(0, "#3ea8d4");
-      waterGrad.addColorStop(0.45, "#2d92bd");
-      waterGrad.addColorStop(1, "#1e6e96");
+      waterGrad.addColorStop(0, "#4cb7de");
+      waterGrad.addColorStop(0.22, "#35a0cb");
+      waterGrad.addColorStop(0.65, "#2382ae");
+      waterGrad.addColorStop(1, "#185d82");
       ctx.fillStyle = waterGrad;
       ctx.fillRect(0, wb.top, W, H - wb.top);
 
-      // Sun shimmer path across river
-      const shimmerX = sunX;
-      for (let i = 0; i < 24; i++) {
-        const y = wb.top + 8 + i * ((H - wb.top) / 24);
-        const spread = 24 + i * 3.8;
-        const waveShift = Math.sin(nowSec * 2.2 + i * 0.7) * 10;
-        ctx.fillStyle = `rgba(255, 250, 205, ${0.32 - i * 0.008})`;
-        drawRoundRect(ctx, shimmerX - spread / 2 + waveShift, y, spread, 5, 3);
-        ctx.fill();
+      // Soft reflection of far bank greenery in top shallow water
+      const bankRefl = ctx.createLinearGradient(0, wb.top, 0, wb.top + 54);
+      bankRefl.addColorStop(0, "rgba(44, 108, 62, 0.34)");
+      bankRefl.addColorStop(0.6, "rgba(44, 108, 62, 0.10)");
+      bankRefl.addColorStop(1, "rgba(44, 108, 62, 0)");
+      ctx.fillStyle = bankRefl;
+      ctx.fillRect(0, wb.top, W, 54);
+
+      // Natural warm sunlit water column (smooth gradient + organic shimmering glints)
+      const sunCol = ctx.createLinearGradient(sunX, wb.top, sunX, H);
+      sunCol.addColorStop(0, "rgba(255, 250, 200, 0.30)");
+      sunCol.addColorStop(0.45, "rgba(255, 248, 195, 0.16)");
+      sunCol.addColorStop(1, "rgba(255, 248, 195, 0.02)");
+      ctx.fillStyle = sunCol;
+      ctx.beginPath();
+      ctx.moveTo(sunX - 24, wb.top);
+      ctx.lineTo(sunX + 24, wb.top);
+      ctx.lineTo(sunX + 110, H);
+      ctx.lineTo(sunX - 110, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Organic shimmering sunlight ripples (no rigid ladder!)
+      for (let i = 0; i < 34; i++) {
+        const tDepth = Math.pow(i / 33, 1.15);
+        const y = wb.top + 10 + tDepth * (H - wb.top - 30);
+        const spread = 16 + tDepth * 85;
+        const offset = Math.sin(nowSec * 1.9 + i * 1.37) * spread * 0.48 + Math.cos(i * 3.1) * spread * 0.3;
+        const glintW = (14 + (i * 17) % 34) * (0.65 + tDepth * 0.7);
+        const glintH = 2.2 + tDepth * 2.2;
+        const alpha = (0.14 + 0.16 * Math.sin(nowSec * 2.8 + i * 2.1)) * (1 - tDepth * 0.45);
+        if (alpha > 0.04) {
+          ctx.fillStyle = `rgba(255, 253, 224, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(sunX + offset, y, glintW * 0.5, glintH * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Soft ambient water lines
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i < 12; i++) {
-        const ly = wb.top + 18 + (i * 37) % Math.max(80, H - wb.top - 40);
-        const lx = ((i * 157 + nowSec * 14) % (W + 120)) - 60;
+      // Pebbles/rocks along far riverbank + subtle water-edge shadow
+      state.rocks.forEach((r) => {
+        const rx = r.xRatio * W;
+        const ry = wb.top + r.yOff;
+        // Shadow into water
+        ctx.fillStyle = "rgba(18, 52, 68, 0.32)";
+        ctx.beginPath();
+        ctx.ellipse(rx, ry + r.ry * 0.55, r.rx * 1.02, r.ry * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Pebble body
+        const pGrad = ctx.createLinearGradient(rx, ry - r.ry, rx, ry + r.ry);
+        pGrad.addColorStop(0, r.base);
+        pGrad.addColorStop(1, r.dark);
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, r.rx, r.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Top sunlit highlight
+        ctx.fillStyle = "rgba(255, 245, 232, 0.32)";
+        ctx.beginPath();
+        ctx.ellipse(rx - r.rx * 0.18, ry - r.ry * 0.32, r.rx * 0.48, r.ry * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Soft ambient water wave strokes
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 14; i++) {
+        const ly = wb.top + 24 + (i * 43) % Math.max(80, H - wb.top - 50);
+        const lx = ((i * 157 + nowSec * 12) % (W + 120)) - 60;
+        const lw = 22 + (i * 13) % 28;
         ctx.beginPath();
         ctx.moveTo(lx, ly);
-        ctx.lineTo(lx + 42, ly);
+        ctx.quadraticCurveTo(lx + lw * 0.5, ly - 2, lx + lw, ly);
         ctx.stroke();
       }
 
-      // 4. Fish Shadows (dark circular shadows like Warung Life Simulator!)
+      // 4. Fish Shadows (soft submerged circular shadows like Warung Life Simulator)
       state.fishes.forEach((f) => {
         ctx.save();
         if (f.golden) {
-          // Special subtle golden glow for Ikan Dewa Emas on stage 3
-          const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 2.1);
-          g.addColorStop(0, "rgba(255, 215, 64, 0.72)");
-          g.addColorStop(0.55, "rgba(255, 193, 7, 0.25)");
+          const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 2.2);
+          g.addColorStop(0, "rgba(255, 224, 90, 0.78)");
+          g.addColorStop(0.55, "rgba(255, 193, 7, 0.28)");
           g.addColorStop(1, "rgba(255, 193, 7, 0)");
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Outer soft halo
-        ctx.strokeStyle = f.golden ? "rgba(255, 236, 153, 0.55)" : "rgba(15, 45, 68, 0.25)";
-        ctx.lineWidth = 2;
+        // Subtle water surface ring around submerged fish
+        ctx.strokeStyle = f.golden ? "rgba(255, 240, 165, 0.55)" : "rgba(180, 232, 255, 0.24)";
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r + 4 + Math.sin(f.wobble) * 1.2, 0, Math.PI * 2);
+        ctx.ellipse(f.x, f.y, f.r + 5 + Math.sin(f.wobble) * 1.4, (f.r + 5) * 0.85, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Dark circular shadow
-        ctx.fillStyle = f.golden ? "rgba(196, 132, 12, 0.72)" : "rgba(15, 38, 56, 0.55)";
+        // Soft feathered dark circular shadow
+        const fGrad = ctx.createRadialGradient(f.x - 2, f.y - 2, 2, f.x, f.y, f.r + 2);
+        if (f.golden) {
+          fGrad.addColorStop(0, "rgba(245, 175, 25, 0.88)");
+          fGrad.addColorStop(0.75, "rgba(180, 110, 10, 0.55)");
+          fGrad.addColorStop(1, "rgba(180, 110, 10, 0)");
+        } else {
+          fGrad.addColorStop(0, "rgba(12, 34, 52, 0.62)");
+          fGrad.addColorStop(0.78, "rgba(15, 42, 64, 0.44)");
+          fGrad.addColorStop(1, "rgba(15, 42, 64, 0)");
+        }
+        ctx.fillStyle = fGrad;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.arc(f.x, f.y, f.r + 2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
@@ -2324,93 +2429,261 @@
         }
       }
 
-      // 6. Foreground Grass along bottom edge
-      state.grass.forEach((g) => {
-        const gx = g.xRatio * W;
-        const sway = Math.sin(nowSec * 1.8 + g.phase) * 4;
-        ctx.strokeStyle = g.color;
-        ctx.lineWidth = 4;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(gx, H + 4);
-        ctx.quadraticCurveTo(gx + g.lean * 0.5, H - g.h * 0.5, gx + g.lean + sway, H - g.h);
-        ctx.stroke();
+      // 6. Layered Tapered Foreground Grass along bottom edge
+      [0, 1, 2].forEach((layerIdx) => {
+        state.grass.filter((g) => g.layer === layerIdx).forEach((g) => {
+          const gx = g.xRatio * W;
+          const sway = Math.sin(nowSec * 1.7 + g.phase) * 4.5;
+          const tipX = gx + g.lean + sway;
+          const tipY = H - g.h;
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.moveTo(gx - g.w * 0.55, H + 4);
+          ctx.quadraticCurveTo(gx + g.lean * 0.35 - g.w * 0.2, H - g.h * 0.55, tipX, tipY);
+          ctx.quadraticCurveTo(gx + g.lean * 0.35 + g.w * 0.25, H - g.h * 0.5, gx + g.w * 0.55, H + 4);
+          ctx.closePath();
+          ctx.fill();
+        });
       });
 
-      // 7. First-person Fishing Rod & Hands (matching screenshot style!)
+      // 7. First-person Fishing Rod & Hands (clean shaded game-art style)
       drawRodAndHands(rodBaseX, rodBaseY, rodTipX, rodTipY, chargePull);
     }
 
     function drawRodAndHands(baseX, baseY, tipX, tipY, chargePull) {
       ctx.save();
-      const ctrlX = (baseX + tipX) * 0.52 + 8;
+      const ctrlX = (baseX + tipX) * 0.52 + 6;
       const ctrlY = (baseY + tipY) * 0.48;
 
-      // Black rod shaft
-      ctx.strokeStyle = "#1c1f24";
-      ctx.lineWidth = 9;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(baseX, baseY + 18);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-      ctx.stroke();
-
-      // Red accent bands & line guides along rod
-      for (let t of [0.28, 0.48, 0.68, 0.85]) {
+      function rodPoint(t) {
         const inv = 1 - t;
-        const px = inv * inv * baseX + 2 * inv * t * ctrlX + t * t * tipX;
-        const py = inv * inv * (baseY + 18) + 2 * inv * t * ctrlY + t * t * tipY;
-        ctx.fillStyle = "#e03131";
+        return {
+          x: inv * inv * baseX + 2 * inv * t * ctrlX + t * t * tipX,
+          y: inv * inv * (baseY + 26) + 2 * inv * t * ctrlY + t * t * tipY
+        };
+      }
+
+      // 1. Sleek Tapered Carbon Fishing Rod (thick grip -> slender tip)
+      const segs = 16;
+      for (let i = 0; i < segs; i++) {
+        const t0 = i / segs;
+        const t1 = (i + 1) / segs;
+        const p0 = rodPoint(t0);
+        const p1 = rodPoint(t1);
+        const width = 10.5 * (1 - t0 * 0.72);
+        ctx.strokeStyle = i < 3 ? "#2b2f36" : "#181c22";
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(px, py, 5 - t * 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#e03131";
-        ctx.lineWidth = 2;
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
+        // Subtle glossy highlight along right edge of rod
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = Math.max(1, width * 0.22);
         ctx.beginPath();
-        ctx.arc(px - 6, py, 4.5 - t * 1.5, 0, Math.PI * 2);
+        ctx.moveTo(p0.x + width * 0.2, p0.y);
+        ctx.lineTo(p1.x + width * 0.2, p1.y);
         ctx.stroke();
       }
 
-      // Spinning Reel (white & red like screenshot)
-      const reelX = baseX - 2;
-      const reelY = baseY - 68 + chargePull * 0.4;
-      ctx.fillStyle = "#c92a2a";
-      drawRoundRect(ctx, reelX - 18, reelY - 14, 36, 28, 7);
-      ctx.fill();
-      ctx.fillStyle = "#f1f3f5";
-      drawRoundRect(ctx, reelX - 11, reelY - 12, 22, 24, 5);
+      // Red metallic wraps & sleek ceramic line guides (smaller toward tip)
+      [0.34, 0.52, 0.70, 0.86, 0.98].forEach((t, idx) => {
+        const p = rodPoint(t);
+        const bandW = Math.max(2.6, 6.2 - idx * 0.85);
+        // Red wrap on rod shaft
+        ctx.fillStyle = "#e03131";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, bandW * 0.7, bandW * 0.95, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        // Side guide ring
+        if (idx < 4) {
+          const ringR = Math.max(2.5, 5.2 - idx * 0.7);
+          ctx.strokeStyle = "#c92a2a";
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.arc(p.x - bandW * 1.15, p.y - 1, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.arc(p.x - bandW * 1.15 - 0.6, p.y - 1.6, ringR * 0.65, Math.PI, Math.PI * 1.65);
+          ctx.stroke();
+        }
+      });
+
+      // 2. Detailed 3D-Shaded Reel (matching Warung Life Simulator's red/white reel!)
+      const reelPt = rodPoint(0.24);
+      const reelX = reelPt.x - 1;
+      const reelY = reelPt.y + chargePull * 0.12;
+
+      // Reel mounting bracket
+      ctx.fillStyle = "#343a40";
+      drawRoundRect(ctx, reelX - 8, reelY - 19, 16, 38, 4);
       ctx.fill();
 
-      // Reel crank arm spinning when reeling
-      const crankX = reelX - 22 + Math.cos(state.reelAngle) * 7;
-      const crankY = reelY + Math.sin(state.reelAngle) * 7;
-      ctx.strokeStyle = "#343a40";
-      ctx.lineWidth = 4;
+      // Red anodized side housings
+      const redGrad = ctx.createLinearGradient(reelX - 22, reelY - 15, reelX + 22, reelY + 15);
+      redGrad.addColorStop(0, "#ff6b6b");
+      redGrad.addColorStop(0.45, "#e03131");
+      redGrad.addColorStop(1, "#9b1c1c");
+      ctx.fillStyle = redGrad;
+      drawRoundRect(ctx, reelX - 21, reelY - 15, 42, 30, 9);
+      ctx.fill();
+      ctx.strokeStyle = "#6e1414";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // White wound-line spool cylinder in center
+      const spoolGrad = ctx.createLinearGradient(reelX - 12, reelY - 13, reelX - 12, reelY + 13);
+      spoolGrad.addColorStop(0, "#dee2e6");
+      spoolGrad.addColorStop(0.35, "#ffffff");
+      spoolGrad.addColorStop(0.75, "#f1f3f5");
+      spoolGrad.addColorStop(1, "#adb5bd");
+      ctx.fillStyle = spoolGrad;
+      drawRoundRect(ctx, reelX - 12, reelY - 13, 24, 26, 5);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.18)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Subtle line-thread texture on spool
+      ctx.strokeStyle = "rgba(134, 142, 150, 0.28)";
+      ctx.lineWidth = 1;
+      for (let sy = -8; sy <= 8; sy += 4) {
+        ctx.beginPath();
+        ctx.moveTo(reelX - 10, reelY + sy);
+        ctx.lineTo(reelX + 10, reelY + sy);
+        ctx.stroke();
+      }
+
+      // Metallic crank arm & knob on left of reel
+      const crankCenterX = reelX - 21;
+      const crankCenterY = reelY;
+      const crankX = crankCenterX - 10 + Math.cos(state.reelAngle) * 7.5;
+      const crankY = crankCenterY + Math.sin(state.reelAngle) * 7.5;
+
+      ctx.strokeStyle = "#ced4da";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(reelX - 15, reelY);
+      ctx.moveTo(crankCenterX, crankCenterY);
       ctx.lineTo(crankX, crankY);
       ctx.stroke();
+      ctx.strokeStyle = "#495057";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
 
-      // Stylized left hand (on reel crank)
-      ctx.fillStyle = "#e8ad86";
-      ctx.strokeStyle = "#c2825b";
-      ctx.lineWidth = 2;
+      // Black rubber crank knob
+      ctx.fillStyle = "#2b2f36";
       ctx.beginPath();
-      ctx.moveTo(baseX - 130, H + 12);
-      ctx.quadraticCurveTo(baseX - 75, reelY + 26, crankX + 8, crankY + 4);
-      ctx.quadraticCurveTo(crankX - 4, crankY - 14, baseX - 64, reelY + 4);
-      ctx.lineTo(baseX - 95, H + 12);
+      ctx.ellipse(crankX, crankY, 6.5, 4.8, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Clean Stylized First-Person Hands (Skin shading + fingers!)
+      const skinLight = "#fbd2b0";
+      const skinMid = "#ebae84";
+      const skinDark = "#c6835a";
+      const skinOutline = "#9c5f3c";
+
+      // --- LEFT ARM & HAND (pinching the reel crank) ---
+      const lxWrist = crankX - 24;
+      const lyWrist = crankY + 26;
+      const lArmGrad = ctx.createLinearGradient(baseX - 135, H + 10, lxWrist, lyWrist);
+      lArmGrad.addColorStop(0, skinDark);
+      lArmGrad.addColorStop(0.55, skinMid);
+      lArmGrad.addColorStop(1, skinLight);
+
+      // Left forearm (clean tapered sleeve-less forearm, zero twists!)
+      ctx.fillStyle = lArmGrad;
+      ctx.strokeStyle = skinOutline;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 146, H + 16);
+      ctx.lineTo(lxWrist - 16, lyWrist + 2);
+      ctx.quadraticCurveTo(lxWrist - 2, lyWrist - 16, crankX - 4, crankY - 9);
+      ctx.quadraticCurveTo(crankX + 10, crankY - 3, crankX + 3, crankY + 9);
+      ctx.quadraticCurveTo(lxWrist + 12, lyWrist + 16, baseX - 90, H + 16);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Stylized right hand (holding rod grip)
+      // Left hand curled fingers & thumb pinching reel knob
+      // Lower curled fingers behind knob
+      ctx.fillStyle = skinDark;
       ctx.beginPath();
-      ctx.moveTo(baseX + 82, H + 12);
-      ctx.quadraticCurveTo(baseX + 34, baseY - 34, baseX + 12, baseY - 56 + chargePull * 0.35);
-      ctx.quadraticCurveTo(baseX - 12, baseY - 48 + chargePull * 0.35, baseX + 4, baseY - 18);
-      ctx.lineTo(baseX + 32, H + 12);
+      ctx.ellipse(crankX - 4, crankY + 9, 10, 6.5, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Index finger on top of knob
+      ctx.fillStyle = skinMid;
+      ctx.beginPath();
+      ctx.ellipse(crankX - 3, crankY - 6, 12.5, 5.5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Thumb resting cleanly on front-side of knob
+      ctx.fillStyle = skinLight;
+      ctx.beginPath();
+      ctx.ellipse(crankX - 1, crankY + 2, 11, 5.2, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // --- RIGHT ARM & HAND (gripping the fishing rod handle) ---
+      const gripPt = rodPoint(0.13);
+      const gx = gripPt.x;
+      const gy = gripPt.y;
+
+      const rArmGrad = ctx.createLinearGradient(baseX + 115, H + 16, gx, gy);
+      rArmGrad.addColorStop(0, skinDark);
+      rArmGrad.addColorStop(0.55, skinMid);
+      rArmGrad.addColorStop(1, skinLight);
+
+      // Right forearm coming cleanly from bottom-right up to rod grip
+      ctx.fillStyle = rArmGrad;
+      ctx.strokeStyle = skinOutline;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(baseX + 46, H + 16);
+      ctx.lineTo(gx - 2, gy + 24);
+      ctx.quadraticCurveTo(gx + 14, gy + 8, gx + 18, gy - 12);
+      ctx.lineTo(baseX + 106, H + 16);
       ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right hand palm backing
+      ctx.fillStyle = skinMid;
+      ctx.beginPath();
+      ctx.ellipse(gx + 9, gy + 4, 15, 22, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 4 wrapped fingers gripping the front of the rod handle!
+      for (let f = 0; f < 4; f++) {
+        const fy = gy - 12 + f * 9.5;
+        const fx = gx - 1 + f * 1.1;
+        const fGrad = ctx.createLinearGradient(fx - 12, fy, fx + 12, fy);
+        fGrad.addColorStop(0, skinDark);
+        fGrad.addColorStop(0.55, skinLight);
+        fGrad.addColorStop(1, skinMid);
+        ctx.fillStyle = fGrad;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, 11.5 - f * 0.4, 5.2, -0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = skinOutline;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Right thumb resting comfortably along top-right of rod grip
+      ctx.fillStyle = skinLight;
+      ctx.strokeStyle = skinOutline;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(gx + 7, gy - 19, 6.2, 13, -0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
