@@ -2,567 +2,2961 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Undangan Makan Siang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mancing Siang Hari — 11.15 WIB</title>
   <style>
+    :root {
+      --navy: rgba(27, 42, 68, 0.9);
+      --navy-solid: #1f3252;
+      --gold: #ffd43b;
+      --gold-dark: #f08c00;
+      --green: #40c057;
+      --red: #fa5252;
+      --sky-top: #4cc3f7;
+      --sky-bot: #d8f3ff;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #ffe5ec;
-      transition: background-color 0.45s ease;
-      padding: 20px;
-      overflow: hidden;
-    }
-
-    .card {
-      position: relative;
+    html, body {
       width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-radius: 24px;
-      padding: 32px 24px 28px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
-      text-align: center;
-      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: #4cc3f7;
+      touch-action: none;
+    }
+
+    /* Fullscreen Canvas */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* ==================== GAME HUD ==================== */
+    #hud {
+      position: fixed;
+      inset: 0;
       z-index: 10;
+      pointer-events: none;
+      display: none;
     }
 
-    @keyframes popIn {
-      from {
-        opacity: 0;
-        transform: scale(0.92) translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+    #hud.active {
+      display: block;
     }
 
-    .top-bar {
+    .hud-top-bar {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 680px);
+      background: var(--navy);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 32px;
-      margin-bottom: 10px;
+      gap: 10px;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      pointer-events: auto;
     }
 
-    .btn-back {
-      background: #f1f3f5;
-      color: #495057;
-      border: none;
+    .hud-left-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hud-title {
+      font-size: clamp(10px, 2.3vw, 13px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffe066;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .energy-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #dbe4ff;
+    }
+
+    .energy-track {
+      flex: 1;
+      max-width: 150px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #51cf66, #94d82d);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .hud-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .catch-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      font-size: clamp(11px, 2.5vw, 13px);
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .btn-back:hover {
-      background: #e9ecef;
-      transform: translateX(-2px);
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .emoji {
-      font-size: 48px;
-      margin-bottom: 12px;
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Left side buttons (Selesai & Umpan) */
+    .hud-left-controls {
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+      left: max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .btn-selesai {
+      background: linear-gradient(180deg, #ffe066, #fcc419);
+      color: #2b2100;
+      border: 2px solid #fff3bf;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: clamp(12px, 3vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-selesai:active {
+      transform: scale(0.95);
+    }
+
+    .bait-badge {
+      background: var(--navy);
+      color: #edf2ff;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 7px 14px;
+      font-size: clamp(11px, 2.5vw, 13px);
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Right Clock Widget (11.15 WIB) */
+    .hud-clock {
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+      right: max(12px, env(safe-area-inset-right));
+      background: var(--navy);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .clock-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff9db;
+      border: 2.5px solid #e67700;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .clock-icon::before,
+    .clock-icon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: #5c3c00;
+      transform-origin: bottom center;
+      border-radius: 2px;
+    }
+
+    /* 11:15 hands */
+    .clock-icon::before {
+      width: 2.5px;
+      height: 7px;
+      transform: translate(-50%, -100%) rotate(-24deg);
+    }
+
+    .clock-icon::after {
+      width: 2px;
+      height: 9px;
+      transform: translate(-50%, -100%) rotate(90deg);
+    }
+
+    .clock-time {
+      font-size: clamp(14px, 3.6vw, 19px);
+      font-weight: 900;
+      color: #ffe066;
+      line-height: 1.1;
+    }
+
+    .clock-sub {
+      font-size: clamp(10px, 2.2vw, 11px);
+      color: #dbe4ff;
+      font-weight: 600;
+    }
+
+    /* Center Status Prompt & Tension Panel */
+    .hud-center {
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 60px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(86vw, 380px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .status-text {
+      font-size: clamp(15px, 3.8vw, 21px);
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+      text-shadow:
+        0 2px 0 rgba(20, 32, 56, 0.9),
+        0 -1px 0 rgba(20, 32, 56, 0.8),
+        1px 0 0 rgba(20, 32, 56, 0.8),
+        -1px 0 0 rgba(20, 32, 56, 0.8),
+        0 4px 12px rgba(0, 0, 0, 0.4);
+      min-height: 26px;
+      transition: opacity 0.2s ease;
+    }
+
+    .status-text.yellow {
+      color: #ffe066;
+    }
+
+    /* Tension Bar Panel (matches screenshot 3) */
+    .tension-panel {
+      width: 100%;
+      background: var(--navy);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 10px 14px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      display: none;
+    }
+
+    .tension-panel.show {
       display: block;
-      user-select: none;
+      animation: popIn 0.2s ease;
     }
 
-    h1 {
-      font-size: 22px;
-      color: #2b2d42;
-      line-height: 1.35;
+    .tension-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tension-label {
+      color: #f8f9fa;
+    }
+
+    .distance-left {
+      color: #ffe066;
+    }
+
+    .tension-bar-wrap {
+      position: relative;
+      height: 22px;
+      border-radius: 10px;
+      display: flex;
+      gap: 3px;
+      padding: 2px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .t-seg {
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    .t-gray {
+      width: 16%;
+      background: linear-gradient(180deg, #ced4da, #adb5bd);
+    }
+
+    .t-green {
+      width: 52%;
+      background: linear-gradient(180deg, #69db7c, #40c057);
+    }
+
+    .t-yellow {
+      width: 16%;
+      background: linear-gradient(180deg, #ffe066, #fab005);
+    }
+
+    .t-red {
+      width: 16%;
+      background: linear-gradient(180deg, #ff8787, #fa5252);
+    }
+
+    .tension-pointer {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 10px;
+      background: #ffffff;
+      border: 2.5px solid #1b2a44;
+      border-radius: 5px;
+      transform: translateX(-50%);
+      left: 42%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: left 0.04s linear;
+    }
+
+    .danger-track {
+      margin-top: 6px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .danger-track.active {
+      opacity: 1;
+    }
+
+    .danger-fill {
+      height: 100%;
+      width: 0%;
+      background: #ff595e;
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    .warning-pill {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .warning-pill.red {
+      display: block;
+      background: rgba(250, 82, 82, 0.92);
+      color: #fff;
+      animation: pulseWarn 0.45s infinite alternate;
+    }
+
+    .warning-pill.gray {
+      display: block;
+      background: rgba(255, 212, 59, 0.94);
+      color: #2b2100;
+      animation: pulseWarn 0.45s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* Right Vertical Distance Bar (20m Jauh / Tengah / Dekat 4m) */
+    .distance-widget {
+      position: absolute;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .dist-labels {
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 0;
+      text-align: right;
+    }
+
+    .dist-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.85);
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .dist-lbl.active {
+      color: #ffe066;
+      transform: scale(1.1);
+    }
+
+    .dist-bar-shell {
+      background: var(--navy);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 7px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .dist-cap {
+      font-size: 10px;
+      font-weight: 800;
+      color: #edf2ff;
+    }
+
+    .dist-track {
+      position: relative;
+      width: 16px;
+      height: 132px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .d-seg {
+      flex: 1;
+      border-radius: 5px;
+    }
+
+    .d-far { background: linear-gradient(180deg, #b0724c, #8c5332); }
+    .d-mid { background: linear-gradient(180deg, #ffe066, #f59f00); }
+    .d-near { background: linear-gradient(180deg, #51cf66, #2f9e44); }
+
+    .dist-knob {
+      position: absolute;
+      left: 50%;
+      width: 24px;
+      height: 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #1b2a44;
+      transform: translate(-50%, 50%);
+      bottom: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(27, 42, 68, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 224, 102, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== OVERLAYS & SCREENS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(14, 34, 58, 0.42);
+      backdrop-filter: blur(5px);
+      overflow-y: auto;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .panel-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 26px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 22px 60px rgba(10, 30, 60, 0.35);
+      text-align: center;
+      color: #1f2d3d;
+      position: relative;
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .badge-noon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e7f5ff;
+      color: #1864ab;
+      border: 1px solid #a5d8ff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
       margin-bottom: 10px;
     }
 
-    .subtitle {
-      font-size: 14px;
-      color: #6c757d;
-      margin-bottom: 22px;
-      line-height: 1.5;
+    .panel-card h1 {
+      font-size: clamp(21px, 5vw, 26px);
+      font-weight: 900;
+      color: #1b2a44;
+      margin-bottom: 6px;
     }
 
-    .feedback-box {
-      background: #fff3cd;
-      color: #856404;
-      border: 1px solid #ffeeba;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 600;
+    .panel-sub {
+      font-size: 13.5px;
+      color: #5c6b7a;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* Loading bar */
+    .loading-box {
+      padding: 18px 8px 10px;
+    }
+
+    .loading-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+      border: 1px solid #dee2e6;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #339af0, #51cf66, #fcc419);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .loading-pct {
+      font-size: 12px;
+      font-weight: 800;
+      color: #495057;
+    }
+
+    /* Guide list */
+    .guide-list {
+      text-align: left;
+      background: #f8fbff;
+      border: 1.5px solid #d0ebff;
+      border-radius: 18px;
+      padding: 13px 14px;
       margin-bottom: 18px;
-      animation: shake 0.35s ease;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      50% { transform: translateX(5px); }
-      75% { transform: translateX(-3px); }
-    }
-
-    .btn-group {
       display: flex;
-      gap: 12px;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.8px;
+      line-height: 1.4;
+      color: #2b3a4a;
+    }
+
+    .guide-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #228be6;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 15px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff6b81, #fa5252);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(250, 82, 82, 0.34);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe066, #f59f00);
+      color: #2b1d00;
+      box-shadow: 0 8px 20px rgba(245, 159, 0, 0.34);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #51cf66, #2f9e44);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(47, 158, 68, 0.32);
+    }
+
+    .btn-secondary {
+      background: #edf2f7;
+      color: #334155;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .btn-full {
       width: 100%;
     }
 
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 13px 22px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-      user-select: none;
+    /* ==================== PLASTIC-WRAPPED PAPER MODAL ==================== */
+    .plastic-pouch {
+      position: relative;
+      margin: 10px auto 18px;
+      padding: 26px 18px 20px;
+      max-width: 340px;
+      border-radius: 16px;
+      background: linear-gradient(135deg,
+        rgba(225, 245, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.42) 38%,
+        rgba(205, 236, 255, 0.62) 70%,
+        rgba(255, 255, 255, 0.78) 100%);
+      border: 2.5px solid rgba(130, 195, 235, 0.85);
+      box-shadow:
+        inset 0 0 18px rgba(255, 255, 255, 0.85),
+        0 14px 28px rgba(24, 100, 171, 0.18);
+      overflow: hidden;
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    /* Ziplock seal strip at top */
+    .plastic-pouch::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: linear-gradient(180deg, rgba(255, 90, 95, 0.55), rgba(116, 192, 252, 0.55));
+      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      border-bottom: 1.5px solid rgba(116, 192, 252, 0.8);
     }
 
-    .btn-primary {
-      background: #ff4d6d;
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(255, 77, 109, 0.32);
+    /* Plastic diagonal sheen */
+    .plastic-pouch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg,
+        transparent 15%,
+        rgba(255, 255, 255, 0.52) 28%,
+        transparent 38%,
+        transparent 62%,
+        rgba(255, 255, 255, 0.35) 72%,
+        transparent 84%);
+      pointer-events: none;
     }
 
-    .btn-primary:hover {
-      background: #ff3358;
-      transform: translateY(-2px);
+    .water-drop {
+      position: absolute;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(165, 216, 255, 0.72));
+      box-shadow: 0 2px 4px rgba(24, 100, 171, 0.25);
+      pointer-events: none;
+      z-index: 3;
     }
 
-    .btn-secondary {
-      background: #f1f3f5;
-      color: #343a40;
+    .paper-sheet {
+      position: relative;
+      z-index: 2;
+      background: #fffdf5;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 25px,
+        rgba(116, 192, 252, 0.22) 26px
+      );
+      border-radius: 8px;
+      padding: 18px 16px;
+      transform: rotate(-1.3deg);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      border: 1px solid #f1e6c9;
     }
 
-    .btn-secondary:hover {
-      background: #e9ecef;
-      transform: translateY(-2px);
-    }
-
-    .btn-choice {
-      width: 100%;
-      background: #f8f9fa;
-      color: #2b2d42;
-      border: 2px solid #e9ecef;
-      text-align: center;
-    }
-
-    .btn-choice:hover {
-      border-color: #ff4d6d;
-      background: #fff0f3;
-      transform: translateY(-1px);
-    }
-
-    .btn-escape {
-      position: fixed;
-      z-index: 999;
-      transition: left 0.12s ease-out, top 0.12s ease-out;
-    }
-
-    .input-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .paper-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #c28738;
       margin-bottom: 6px;
     }
 
-    input[type="text"] {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 2px solid #dee2e6;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s ease;
-      text-align: center;
+    .paper-text {
+      font-size: 19px;
+      font-weight: 900;
+      color: #2b2d42;
+      line-height: 1.4;
+      font-family: "Comic Sans MS", "Segoe Print", "Segoe UI", cursive, sans-serif;
     }
 
-    input[type="text"]:focus {
-      border-color: #ff4d6d;
+    .plastic-caption {
+      font-size: 11.5px;
+      color: #5c7cfa;
+      font-weight: 700;
+      margin-top: -8px;
+      margin-bottom: 14px;
     }
 
-    /* Mini popup modal for "Tidak Mau" 1-5x */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      display: none;
+    /* Escaping button */
+    .btn-dodge {
+      position: fixed !important;
+      z-index: 9999 !important;
+      transition: left 0.12s ease-out, top 0.12s ease-out;
+    }
+
+    /* ==================== GOLDEN DEITY FISH REVEAL ==================== */
+    .deity-stage {
+      position: relative;
+      margin: 6px auto 16px;
+      width: 230px;
+      height: 165px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 1000;
     }
 
-    .modal-overlay.show {
-      display: flex;
+    .deity-halo {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 102, 0.85) 0%, rgba(255, 192, 0, 0.25) 55%, transparent 74%);
+      animation: spinGlow 7s linear infinite;
     }
 
-    .modal-box {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 24px 22px;
-      max-width: 320px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-      animation: popIn 0.25s ease;
+    @keyframes spinGlow {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      to { transform: rotate(360deg) scale(1); }
     }
 
-    .modal-box p {
-      font-size: 16px;
-      font-weight: 700;
-      color: #2b2d42;
+    .deity-fish-svg {
+      position: relative;
+      z-index: 2;
+      width: 210px;
+      height: auto;
+      filter: drop-shadow(0 10px 18px rgba(217, 130, 0, 0.45));
+      animation: floatFish 2.2s ease-in-out infinite;
+    }
+
+    @keyframes floatFish {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+
+    .deity-message {
+      background: #fff9db;
+      border: 2px solid #ffd43b;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #4a3200;
+      line-height: 1.5;
       margin-bottom: 18px;
-      line-height: 1.4;
+    }
+
+    /* ==================== AQUARIUM ENDING SCREEN ==================== */
+    .aquarium-wrap {
+      position: relative;
+      margin: 12px auto 20px;
+      width: 100%;
+      max-width: 390px;
+      padding-bottom: 14px;
+    }
+
+    .aquarium-frame {
+      position: relative;
+      width: 100%;
+      height: 225px;
+      border-radius: 20px;
+      border: 5px solid #2b4560;
+      background: linear-gradient(180deg, #62c5f0 0%, #2a8fc2 60%, #1d6491 100%);
+      box-shadow:
+        inset 0 8px 24px rgba(255, 255, 255, 0.35),
+        0 14px 32px rgba(15, 45, 80, 0.3);
+      overflow: hidden;
+    }
+
+    #aquariumCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Glass reflection overlay on aquarium */
+    .aquarium-glass {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg,
+        rgba(255, 255, 255, 0.25) 0%,
+        rgba(255, 255, 255, 0.08) 26%,
+        transparent 34%,
+        transparent 74%,
+        rgba(255, 255, 255, 0.14) 84%,
+        transparent 94%);
+      pointer-events: none;
+    }
+
+    .aquarium-base {
+      width: 94%;
+      height: 12px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #3b5570, #1f3247);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Sticky Note stuck on OUTSIDE of aquarium glass */
+    .sticky-note {
+      position: absolute;
+      right: -8px;
+      bottom: -6px;
+      width: 175px;
+      background: linear-gradient(180deg, #fff380 0%, #ffe047 100%);
+      padding: 15px 12px 12px;
+      border-radius: 3px 3px 14px 3px;
+      transform: rotate(-3.5deg);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.26),
+        inset 0 -10px 16px rgba(230, 170, 0, 0.16);
+      border: 1px solid #f5cf27;
+      z-index: 6;
+      text-align: center;
+    }
+
+    /* Tape on top of sticky note */
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 48px;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(200, 200, 200, 0.45);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .sticky-note p {
+      font-family: "Comic Sans MS", "Segoe Print", "Segoe UI", cursive, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #4a3300;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 480px) {
+      .hud-center {
+        top: calc(max(10px, env(safe-area-inset-top)) + 116px);
+        width: 90vw;
+      }
+      .distance-widget {
+        bottom: max(14px, env(safe-area-inset-bottom));
+        right: 8px;
+      }
+      .dist-labels {
+        height: 144px;
+      }
+      .dist-track {
+        height: 108px;
+      }
+      .sticky-note {
+        width: 156px;
+        right: -4px;
+        bottom: -8px;
+      }
+      .sticky-note p {
+        font-size: 12px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card" id="app"></div>
+  <canvas id="gameCanvas"></canvas>
 
-  <div class="modal-overlay" id="popupModal">
-    <div class="modal-box">
-      <p id="popupText"></p>
-      <button class="btn btn-primary" id="popupCloseBtn">Oke deh</button>
+  <!-- ==================== IN-GAME HUD ==================== -->
+  <div id="hud">
+    <div class="hud-top-bar">
+      <div class="hud-left-meta">
+        <div class="hud-title">MEMANCING DI SUNGAI</div>
+        <div class="energy-row">
+          <span>SEMANGAT</span>
+          <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+        </div>
+      </div>
+      <div class="hud-right-meta">
+        <div class="catch-pill" id="catchCounter">🎣 0 / 3</div>
+        <button class="icon-btn" id="soundBtn" title="Suara">🔊</button>
+        <button class="icon-btn" id="helpBtn" title="Panduan">?</button>
+      </div>
+    </div>
+
+    <div class="hud-left-controls">
+      <button class="btn-selesai" id="selesaiBtn">Selesai</button>
+      <div class="bait-badge" id="baitBadge">Tanpa umpan</div>
+    </div>
+
+    <div class="hud-clock">
+      <div class="clock-icon"></div>
+      <div>
+        <div class="clock-time">11.15 WIB</div>
+        <div class="clock-sub">Siang Cerah ☀️</div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="status-text" id="statusText">Tahan layar untuk ancang-ancang lempar</div>
+      <div class="tension-panel" id="tensionPanel">
+        <div class="tension-header">
+          <span class="tension-label">Tegangan senar</span>
+          <span class="distance-left" id="distLeftText">12 m lagi</span>
+        </div>
+        <div class="tension-bar-wrap">
+          <div class="t-seg t-gray"></div>
+          <div class="t-seg t-green"></div>
+          <div class="t-seg t-yellow"></div>
+          <div class="t-seg t-red"></div>
+          <div class="tension-pointer" id="tensionPointer"></div>
+        </div>
+        <div class="danger-track" id="dangerTrack">
+          <div class="danger-fill" id="dangerFill"></div>
+        </div>
+        <div class="warning-pill" id="warningPill"></div>
+      </div>
+    </div>
+
+    <div class="distance-widget">
+      <div class="dist-labels">
+        <div class="dist-lbl" id="lblJauh">Jauh</div>
+        <div class="dist-lbl active" id="lblTengah">Tengah</div>
+        <div class="dist-lbl" id="lblDekat">Dekat</div>
+      </div>
+      <div class="dist-bar-shell">
+        <div class="dist-cap">20 m</div>
+        <div class="dist-track">
+          <div class="d-seg d-far"></div>
+          <div class="d-seg d-mid"></div>
+          <div class="d-seg d-near"></div>
+          <div class="dist-knob" id="distKnob"></div>
+        </div>
+        <div class="dist-cap">4 m</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ==================== FRONT / LOADING / AQUARIUM OVERLAY ==================== -->
+  <div class="overlay show" id="frontOverlay">
+    <div class="panel-card" id="frontCard"></div>
+  </div>
+
+  <!-- ==================== CATCH RESULT MODAL ==================== -->
+  <div class="overlay" id="catchOverlay">
+    <div class="panel-card" id="catchCard"></div>
+  </div>
+
+  <!-- ==================== HELP MODAL ==================== -->
+  <div class="overlay" id="helpOverlay">
+    <div class="panel-card">
+      <div class="badge-noon">📖 Panduan Main</div>
+      <h1>Cara Mancing</h1>
+      <div class="guide-list">
+        <div class="guide-item"><span class="guide-num">1</span><span><b>Tekan &amp; tahan</b> di area sungai untuk ancang-ancang lempar ke bayangan bulat (perhatikan bar <b>Dekat / Tengah / Jauh</b> di kanan), lalu <b>lepas</b> untuk melempar.</span></div>
+        <div class="guide-item"><span class="guide-num">2</span><span>Tunggu sebentar sampai pelampung tenggelam &amp; muncul ikon <b>!</b> kuning, lalu <b>ketuk cepat!</b></span></div>
+        <div class="guide-item"><span class="guide-num">3</span><span><b>Tekan tahan &amp; lepas</b> untuk menggulung senar. Jaga indikator tetap di zona <b>Hijau</b> — hindari <b>Merah</b> (pancing putus) &amp; <b>Abu-abu</b> (ikan lepas).</span></div>
+        <div class="guide-item"><span class="guide-num">4</span><span>Tarik sampai <b>0 m</b> untuk melihat hasil tangkapanmu!</span></div>
+      </div>
+      <button class="btn btn-gold btn-full" id="closeHelpBtn">Oke, Lanjut Mancing!</button>
     </div>
   </div>
 
   <script>
-    const BG_COLORS = [
-      "#FFE5EC",
-      "#E0F4FF",
-      "#FFF3CD",
-      "#E8F5E9",
-      "#F3E5F5",
-      "#FFE8D6",
-      "#E0F7FA",
-      "#FCE4EC",
-      "#EDE7F6",
-      "#FFF8E1"
-    ];
-    let currentBgIndex = 0;
+    /* =====================================================================
+       LIGHTWEIGHT WEB AUDIO ENGINE (AMBIENCE + SFX)
+    ===================================================================== */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = true;
+      let ambienceRunning = false;
+      let masterGain = null;
+      let waterNode = null;
+      let birdTimer = null;
+      let chordTimer = null;
+      let reelTickAcc = 0;
 
-    function changeBackground() {
-      let nextIndex;
-      do {
-        nextIndex = Math.floor(Math.random() * BG_COLORS.length);
-      } while (nextIndex === currentBgIndex && BG_COLORS.length > 1);
-      currentBgIndex = nextIndex;
-      document.body.style.backgroundColor = BG_COLORS[currentBgIndex];
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? 0.55 : 0;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function startAmbience() {
+        const c = ensureCtx();
+        if (!c || ambienceRunning) return;
+        ambienceRunning = true;
+
+        // Soft flowing river ambience (filtered noise)
+        const bufferSize = c.sampleRate * 2;
+        const noiseBuffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.025 * white) / 1.025;
+          lastOut = output[i];
+          output[i] *= 2.4;
+        }
+        const whiteNoise = c.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = c.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 520;
+        filter.Q.value = 0.7;
+
+        const gain = c.createGain();
+        gain.gain.value = 0.09;
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        whiteNoise.start();
+        waterNode = whiteNoise;
+
+        // Soft daytime bird chirps every 5-9s
+        function scheduleBird() {
+          birdTimer = setTimeout(() => {
+            if (enabled && ctx && ctx.state === "running") {
+              playBirdChirp();
+            }
+            scheduleBird();
+          }, 4800 + Math.random() * 4800);
+        }
+        scheduleBird();
+
+        // Ultra-light sunny kalimba chord every ~4.5s
+        const chords = [
+          [523.25, 659.25, 783.99], // C
+          [587.33, 739.99, 880.0],  // D
+          [493.88, 659.25, 783.99], // Em/G
+          [523.25, 659.25, 987.77]  // Cmaj7
+        ];
+        let chordIdx = 0;
+        function scheduleMusic() {
+          chordTimer = setTimeout(() => {
+            if (enabled && ctx && ctx.state === "running") {
+              const notes = chords[chordIdx % chords.length];
+              chordIdx++;
+              notes.forEach((freq, idx) => {
+                playSoftPluck(freq, idx * 0.18, 0.032);
+              });
+            }
+            scheduleMusic();
+          }, 4200);
+        }
+        scheduleMusic();
+      }
+
+      function playSoftPluck(freq, delay, vol) {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 1.45);
+      }
+
+      function playBirdChirp() {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const base = 2100 + Math.random() * 800;
+        for (let i = 0; i < 2; i++) {
+          const now = c.currentTime + i * 0.13;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.32, now + 0.06);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.95, now + 0.11);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.032, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+      }
+
+      function playTone(freq, endFreq, dur, type = "sine", vol = 0.15) {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playCast() {
+        playTone(320, 680, 0.16, "triangle", 0.13);
+      }
+
+      function playSplash() {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const now = c.currentTime;
+        // Plop tone
+        playTone(460, 170, 0.14, "sine", 0.18);
+        // Short splash noise
+        const len = Math.floor(c.sampleRate * 0.22);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const f = c.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.value = 1100;
+        const g = c.createGain();
+        g.gain.value = 0.16;
+        src.connect(f);
+        f.connect(g);
+        g.connect(masterGain);
+        src.start(now);
+      }
+
+      function playBite() {
+        playTone(740, 1180, 0.12, "triangle", 0.22);
+        setTimeout(() => playTone(1180, 1560, 0.16, "sine", 0.22), 75);
+      }
+
+      function playReelTick(dt) {
+        reelTickAcc += dt;
+        if (reelTickAcc >= 0.09) {
+          reelTickAcc = 0;
+          playTone(540 + Math.random() * 70, 400, 0.035, "triangle", 0.06);
+        }
+      }
+
+      function playWarn(isHigh) {
+        playTone(isHigh ? 620 : 280, isHigh ? 700 : 240, 0.09, "sawtooth", 0.055);
+      }
+
+      function playFail() {
+        playTone(340, 160, 0.28, "triangle", 0.16);
+      }
+
+      function playCatchPaper() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          setTimeout(() => playTone(n, n * 1.01, 0.22, "triangle", 0.16), i * 80);
+        });
+      }
+
+      function playCatchDeity() {
+        [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98].forEach((n, i) => {
+          setTimeout(() => playTone(n, n * 1.02, 0.4, "sine", 0.19), i * 90);
+        });
+      }
+
+      function playDodge() {
+        playTone(360, 720, 0.12, "sine", 0.14);
+      }
+
+      function playClick() {
+        playTone(620, 480, 0.05, "sine", 0.09);
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(enabled ? 0.55 : 0, ctx.currentTime, 0.05);
+        }
+        return enabled;
+      }
+
+      return {
+        ensureCtx, startAmbience, playCast, playSplash, playBite,
+        playReelTick, playWarn, playFail, playCatchPaper, playCatchDeity,
+        playDodge, playClick, toggle,
+        isEnabled: () => enabled
+      };
+    })();
+
+    /* =====================================================================
+       SVG GENERATOR FOR IKAN DEWA EMAS
+    ===================================================================== */
+    function getGoldenDeityFishSVG() {
+      return `
+      <svg class="deity-fish-svg" viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldBody" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff3b0"/>
+            <stop offset="35%" stop-color="#ffd43b"/>
+            <stop offset="70%" stop-color="#f59f00"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="goldFin" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff9db"/>
+            <stop offset="55%" stop-color="#fcc419"/>
+            <stop offset="100%" stop-color="#e67700"/>
+          </linearGradient>
+        </defs>
+        <!-- Flowing celestial ribbon tail -->
+        <path d="M72 86 C36 42, 10 46, 18 76 C24 92, 46 90, 62 88 C38 96, 14 114, 24 134 C38 152, 64 118, 76 96 Z" fill="url(#goldFin)" stroke="#b45309" stroke-width="2.2"/>
+        <!-- Flowing top fin -->
+        <path d="M98 54 C118 16, 168 20, 184 54 C162 48, 128 48, 98 54 Z" fill="url(#goldFin)" stroke="#b45309" stroke-width="2"/>
+        <!-- Bottom pelvic fin -->
+        <path d="M116 116 C106 146, 138 152, 152 122 Z" fill="url(#goldFin)" stroke="#b45309" stroke-width="2"/>
+        <!-- Golden body -->
+        <path d="M68 88 C82 42, 178 36, 224 78 C234 86, 234 96, 222 104 C178 138, 86 132, 68 88 Z" fill="url(#goldBody)" stroke="#b45309" stroke-width="2.8"/>
+        <!-- Shimmering scales -->
+        <path d="M112 72 Q122 82 112 92 M132 68 Q144 82 132 96 M152 68 Q164 82 152 96 M124 88 Q134 98 124 108 M144 88 Q154 98 144 108" fill="none" stroke="#fff9db" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+        <!-- Side pectoral fin -->
+        <path d="M158 96 C142 126, 174 134, 186 106 Z" fill="url(#goldFin)" stroke="#b45309" stroke-width="2"/>
+        <!-- Tiny deity crown -->
+        <path d="M180 48 L184 30 L194 40 L202 26 L208 42 L218 34 L214 52 Z" fill="#ffe066" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="202" cy="25" r="3" fill="#ff6b6b"/>
+        <!-- Whiskers (koi/deity style) -->
+        <path d="M222 96 C236 102, 246 112, 240 120" fill="none" stroke="#f59f00" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M224 91 C240 90, 250 96, 248 106" fill="none" stroke="#ffd43b" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Eye -->
+        <circle cx="198" cy="78" r="7.5" fill="#fff"/>
+        <circle cx="200" cy="78" r="4.2" fill="#1e293b"/>
+        <circle cx="201.5" cy="76" r="1.6" fill="#fff"/>
+        <!-- Happy smile -->
+        <path d="M214 94 Q222 96 226 90" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Sparkles -->
+        <path d="M50 32 L53 40 L61 43 L53 46 L50 54 L47 46 L39 43 L47 40 Z" fill="#fff9db"/>
+        <path d="M236 42 L238 48 L244 50 L238 52 L236 58 L234 52 L228 50 L234 48 Z" fill="#fff9db"/>
+      </svg>`;
     }
 
-    const NO_MESSAGES = [
-      "Masa iya gak mau?? 🥺",
-      "Beneran nih gak mau makan bareng?",
-      "Aku udah kosongin waktu buat kamu lho...",
-      "Coba pikirin lagi deh, masa nolak?",
-      "Yaudah deh... tapi beneran nih?"
-    ];
+    /* =====================================================================
+       DOM REFS & STORAGE
+    ===================================================================== */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const hud = document.getElementById("hud");
+    const statusText = document.getElementById("statusText");
+    const tensionPanel = document.getElementById("tensionPanel");
+    const tensionPointer = document.getElementById("tensionPointer");
+    const distLeftText = document.getElementById("distLeftText");
+    const dangerTrack = document.getElementById("dangerTrack");
+    const dangerFill = document.getElementById("dangerFill");
+    const warningPill = document.getElementById("warningPill");
+    const distKnob = document.getElementById("distKnob");
+    const lblJauh = document.getElementById("lblJauh");
+    const lblTengah = document.getElementById("lblTengah");
+    const lblDekat = document.getElementById("lblDekat");
+    const catchCounter = document.getElementById("catchCounter");
+    const energyFill = document.getElementById("energyFill");
+    const baitBadge = document.getElementById("baitBadge");
+    const soundBtn = document.getElementById("soundBtn");
+    const helpBtn = document.getElementById("helpBtn");
+    const selesaiBtn = document.getElementById("selesaiBtn");
+    const frontOverlay = document.getElementById("frontOverlay");
+    const frontCard = document.getElementById("frontCard");
+    const catchOverlay = document.getElementById("catchOverlay");
+    const catchCard = document.getElementById("catchCard");
+    const helpOverlay = document.getElementById("helpOverlay");
+    const closeHelpBtn = document.getElementById("closeHelpBtn");
+    const toastEl = document.getElementById("toast");
 
-    const ALL_PLACES = [
-      "Marugame Udon",
-      "Sushi Yey",
-      "McD",
-      "Warkop Agam"
-    ];
+    const STORAGE_KEY = "undangan_mancing_dewa_v1";
 
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (state && state.fishes && state.fishes.length) {
+        const wb = getWaterBounds();
+        const minY = wb.top + (wb.bottom - wb.top) * 0.14;
+        const maxY = wb.top + (wb.bottom - wb.top) * 0.66;
+        state.fishes.forEach((f) => {
+          f.x = Math.max(W * 0.14, Math.min(W * 0.84, f.x));
+          f.y = Math.max(minY, Math.min(maxY, f.y));
+        });
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), duration);
+    }
+
+    /* =====================================================================
+       GAME STATE
+    ===================================================================== */
     const state = {
-      screen: "home", // home | where | custom | list | final
-      history: [],
-      noClickCount: 0,
-      noEscaping: false,
-      customAttempts: 0,
-      customFeedback: "",
-      removedPlaces: [],
-      listFeedback: ""
+      screen: "loading", // loading | menu | playing | modal
+      completed: localStorage.getItem(STORAGE_KEY) === "done",
+      stage: 0, // 0 = paper 1, 1 = paper 2, 2 = ikan dewa emas
+      phase: "IDLE", // IDLE | CHARGING | CASTING | WAITING | BITE | REELING
+      isHolding: false,
+      pointerX: W * 0.5,
+      castCharge: 0.5, // 0 (4m Dekat) .. 1 (20m Jauh)
+      castDir: 1,
+      castMeters: 12,
+      castProgress: 0,
+      bobber: { x: W * 0.5, y: H * 0.58, startX: W * 0.5, startY: H * 0.85, targetX: W * 0.5, targetY: H * 0.58, dip: 0 },
+      waitTimer: 0,
+      nibbleDone: false,
+      biteTimer: 0,
+      biteDuration: 2.3,
+      hookedFish: null,
+      // Reeling mechanics
+      reelDistance: 12,
+      maxReelDistance: 12,
+      tension: 42, // 0..100
+      snapDanger: 0, // 0..1 (red zone)
+      slackDanger: 0, // 0..1 (gray zone)
+      warnSoundAcc: 0,
+      fishPullTimer: 0,
+      fishPullForce: 0,
+      reelAngle: 0,
+      rodShake: 0,
+      // Environment entities
+      clouds: [],
+      trees: [],
+      rocks: [],
+      grass: [],
+      fishes: [],
+      ripples: [],
+      sparkles: []
     };
 
-    const app = document.getElementById("app");
-    const popupModal = document.getElementById("popupModal");
-    const popupText = document.getElementById("popupText");
-    const popupCloseBtn = document.getElementById("popupCloseBtn");
-
-    function showPopup(message, onClose) {
-      popupText.textContent = message;
-      popupModal.classList.add("show");
-      popupCloseBtn.onclick = () => {
-        changeBackground();
-        popupModal.classList.remove("show");
-        if (onClose) onClose();
+    function getWaterBounds() {
+      return {
+        top: H * 0.39,
+        bottom: H * 0.90
       };
     }
 
-    function navigate(nextScreen) {
-      changeBackground();
-      cleanupEscapeButton();
-      state.history.push(state.screen);
-      state.screen = nextScreen;
-      render();
+    function chargeToWaterY(charge) {
+      const wb = getWaterBounds();
+      const nearY = wb.top + (wb.bottom - wb.top) * 0.64;
+      const farY = wb.top + (wb.bottom - wb.top) * 0.14;
+      return nearY - charge * (nearY - farY);
     }
 
-    function goBack() {
-      changeBackground();
-      cleanupEscapeButton();
-      if (state.history.length > 0) {
-        state.screen = state.history.pop();
-        render();
+    function chargeToMeters(charge) {
+      return Math.round(4 + charge * 16);
+    }
+
+    function updateDistanceUI(charge) {
+      const pct = Math.max(0, Math.min(1, charge)) * 100;
+      distKnob.style.bottom = `${pct}%`;
+      lblJauh.classList.toggle("active", charge >= 0.66);
+      lblTengah.classList.toggle("active", charge > 0.33 && charge < 0.66);
+      lblDekat.classList.toggle("active", charge <= 0.33);
+    }
+
+    function initEnvironment() {
+      state.clouds = [
+        { x: 0.14, y: 0.11, s: 1.0, spd: 0.004 },
+        { x: 0.48, y: 0.08, s: 1.25, spd: 0.003 },
+        { x: 0.82, y: 0.13, s: 0.9, spd: 0.0045 }
+      ];
+
+      state.trees = [];
+      for (let i = -1; i <= 14; i++) {
+        state.trees.push({
+          xRatio: i / 13,
+          r: 28 + (i * 17) % 24,
+          h: 18 + (i * 13) % 22,
+          hue: i % 2 === 0 ? "#2f7d32" : "#3b8c3b",
+          hi: i % 2 === 0 ? "#4caf50" : "#5cb85c"
+        });
+      }
+
+      state.rocks = [];
+      for (let i = 0; i < 28; i++) {
+        state.rocks.push({
+          xRatio: i / 27,
+          rx: 16 + (i * 11) % 12,
+          ry: 9 + (i * 7) % 6,
+          shade: i % 3 === 0 ? "#c99b84" : i % 3 === 1 ? "#b88972" : "#d6aa94"
+        });
+      }
+
+      state.grass = [];
+      for (let i = 0; i < 72; i++) {
+        state.grass.push({
+          xRatio: i / 71,
+          h: 34 + (i * 19) % 34,
+          lean: ((i % 5) - 2) * 5,
+          phase: i * 0.45,
+          color: i % 2 === 0 ? "#389e2e" : "#52b738"
+        });
+      }
+
+      spawnFishes();
+    }
+
+    function spawnFishes() {
+      const wb = getWaterBounds();
+      const count = 4;
+      state.fishes = [];
+      for (let i = 0; i < count; i++) {
+        const depthCharge = 0.18 + (i / (count - 1)) * 0.68;
+        const isGolden = state.stage === 2 && i === 1;
+        state.fishes.push({
+          x: W * (0.2 + Math.random() * 0.6),
+          y: chargeToWaterY(depthCharge),
+          vx: (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 26),
+          vy: (Math.random() - 0.5) * 10,
+          r: isGolden ? 20 : 13 + (i % 2) * 3,
+          golden: isGolden,
+          targetBobber: false,
+          fleeing: false,
+          wobble: Math.random() * Math.PI * 2
+        });
       }
     }
 
-    function cleanupEscapeButton() {
-      const existingEscape = document.getElementById("escapeNoBtn");
-      if (existingEscape && existingEscape.parentElement === document.body) {
-        existingEscape.remove();
-      }
+    function addRipple(x, y, maxR = 46, color = "rgba(255,255,255,0.75)") {
+      state.ripples.push({ x, y, r: 4, maxR, alpha: 0.9, color });
     }
 
-    function moveButtonRandomly(btn) {
-      changeBackground();
-      const pad = 16;
-      const btnWidth = btn.offsetWidth || 120;
-      const btnHeight = btn.offsetHeight || 46;
-      const maxX = Math.max(pad, window.innerWidth - btnWidth - pad);
-      const maxY = Math.max(pad, window.innerHeight - btnHeight - pad);
-      const randomX = Math.floor(pad + Math.random() * (maxX - pad));
-      const randomY = Math.floor(pad + Math.random() * (maxY - pad));
-      btn.style.left = `${randomX}px`;
-      btn.style.top = `${randomY}px`;
+    function addGoldenSparkle(x, y) {
+      state.sparkles.push({
+        x: x + (Math.random() - 0.5) * 36,
+        y: y + (Math.random() - 0.5) * 24,
+        vy: -18 - Math.random() * 22,
+        life: 1,
+        size: 3 + Math.random() * 4
+      });
     }
 
-    function attachNoHandlers(btn) {
-      if (state.noEscaping) {
-        btn.classList.add("btn-escape");
-        btn.id = "escapeNoBtn";
-        document.body.appendChild(btn);
-        moveButtonRandomly(btn);
-
-        btn.addEventListener("mouseenter", () => moveButtonRandomly(btn));
-        btn.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          moveButtonRandomly(btn);
-        });
-        btn.addEventListener("touchstart", (e) => {
-          e.preventDefault();
-          moveButtonRandomly(btn);
-        }, { passive: false });
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          moveButtonRandomly(btn);
-        });
+    /* =====================================================================
+       HUD UPDATES & STAGE CONTROL
+    ===================================================================== */
+    function updateHUDMeta() {
+      catchCounter.textContent = `🎣 ${state.stage} / 3`;
+      const energyPct = Math.max(25, 100 - state.stage * 20);
+      energyFill.style.width = `${energyPct}%`;
+      if (state.stage === 2) {
+        baitBadge.textContent = "✨ Ikan Dewa Terlihat!";
       } else {
-        btn.addEventListener("click", () => {
-          changeBackground();
-          const msg = NO_MESSAGES[state.noClickCount];
-          state.noClickCount += 1;
-          if (state.noClickCount >= 5) {
-            state.noEscaping = true;
-          }
-          showPopup(msg, () => {
-            render();
-          });
-        });
+        baitBadge.textContent = "Tanpa umpan";
       }
     }
 
-    function render() {
-      cleanupEscapeButton();
-      app.innerHTML = "";
-
-      // Top bar with Back button
-      const topBar = document.createElement("div");
-      topBar.className = "top-bar";
-      if (state.history.length > 0) {
-        const backBtn = document.createElement("button");
-        backBtn.className = "btn-back";
-        backBtn.textContent = "← Kembali";
-        backBtn.addEventListener("click", goBack);
-        topBar.appendChild(backBtn);
+    function resetToIdle(showPrompt = true) {
+      state.phase = "IDLE";
+      state.isHolding = false;
+      state.hookedFish = null;
+      state.snapDanger = 0;
+      state.slackDanger = 0;
+      state.rodShake = 0;
+      tensionPanel.classList.remove("show");
+      dangerTrack.classList.remove("active");
+      warningPill.className = "warning-pill";
+      warningPill.textContent = "";
+      if (showPrompt) {
+        statusText.className = "status-text";
+        statusText.textContent = "Tahan layar untuk ancang-ancang lempar";
       }
-      app.appendChild(topBar);
+      updateDistanceUI(state.castCharge);
+    }
 
-      if (state.screen === "home") {
-        app.insertAdjacentHTML("beforeend", `
-          <span class="emoji">🍽️</span>
-          <h1>Mau makan siang bareng gak hari ini?</h1>
-          <p class="subtitle">Pilih yang jujur ya sayang, jangan bikin aku sedih wkwk</p>
-          <div class="btn-group" id="homeBtns">
-            <button class="btn btn-primary" id="yesBtn">Mau ❤️</button>
-          </div>
-        `);
+    /* =====================================================================
+       POINTER INTERACTIONS (PRESS-HOLD CAST, FAST TAP !, HOLD-RELEASE REEL)
+    ===================================================================== */
+    function handlePointerDown(e) {
+      if (state.screen !== "playing") return;
+      if (e.target.closest(".hud-top-bar, .hud-left-controls, .overlay")) return;
+      e.preventDefault();
 
-        document.getElementById("yesBtn").addEventListener("click", () => {
-          navigate("where");
+      Sound.ensureCtx();
+      Sound.startAmbience();
+
+      const clientX = e.clientX;
+      state.pointerX = Math.max(W * 0.14, Math.min(W * 0.84, clientX));
+
+      if (state.phase === "IDLE") {
+        state.phase = "CHARGING";
+        state.isHolding = true;
+        state.castCharge = 0.08;
+        state.castDir = 1;
+        statusText.className = "status-text yellow";
+        statusText.textContent = "Tahan & lepas untuk melempar...";
+        return;
+      }
+
+      if (state.phase === "BITE") {
+        // Hooked the fish in time!
+        Sound.playSplash();
+        addRipple(state.bobber.x, state.bobber.y, 58, "rgba(255,224,102,0.95)");
+        state.phase = "REELING";
+        state.isHolding = true;
+        state.maxReelDistance = Math.max(9, Math.min(15, state.castMeters));
+        state.reelDistance = state.maxReelDistance;
+        state.tension = 44;
+        state.snapDanger = 0;
+        state.slackDanger = 0;
+        state.fishPullTimer = 0.8;
+        state.fishPullForce = 0;
+
+        statusText.className = "status-text yellow";
+        statusText.textContent = "Tahan untuk menggulung";
+        tensionPanel.classList.add("show");
+        distLeftText.textContent = `${Math.ceil(state.reelDistance)} m lagi`;
+        return;
+      }
+
+      if (state.phase === "REELING") {
+        state.isHolding = true;
+        return;
+      }
+
+      if (state.phase === "WAITING") {
+        // Gentle reminder without resetting
+        showToast("Sabar dulu, tunggu ikon ! muncul ya 😊", 1400);
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (state.screen !== "playing") return;
+      if (state.phase === "CHARGING") {
+        state.pointerX = Math.max(W * 0.14, Math.min(W * 0.84, e.clientX));
+      }
+    }
+
+    function handlePointerUp() {
+      if (state.screen !== "playing") return;
+
+      if (state.phase === "CHARGING" && state.isHolding) {
+        state.isHolding = false;
+        // Perform cast!
+        Sound.playCast();
+        const targetY = chargeToWaterY(state.castCharge);
+        // Slightly magnetize horizontally toward a nearby shadow if close so aiming feels awesome
+        let targetX = state.pointerX;
+        let bestDist = 85;
+        state.fishes.forEach((f) => {
+          const d = Math.hypot(f.x - targetX, f.y - targetY);
+          if (d < bestDist) {
+            bestDist = d;
+            targetX = f.x;
+          }
         });
 
-        const noBtn = document.createElement("button");
-        noBtn.className = "btn btn-secondary";
-        noBtn.textContent = "Tidak Mau";
-        if (!state.noEscaping) {
-          document.getElementById("homeBtns").appendChild(noBtn);
+        state.castMeters = chargeToMeters(state.castCharge);
+        state.bobber.startX = W * 0.5;
+        state.bobber.startY = H * 0.78;
+        state.bobber.targetX = targetX;
+        state.bobber.targetY = targetY;
+        state.bobber.x = state.bobber.startX;
+        state.bobber.y = state.bobber.startY;
+        state.bobber.dip = 0;
+        state.castProgress = 0;
+        state.phase = "CASTING";
+        statusText.className = "status-text";
+        statusText.textContent = "Melempar pancing...";
+        return;
+      }
+
+      if (state.phase === "REELING") {
+        state.isHolding = false;
+      }
+    }
+
+    canvas.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    /* =====================================================================
+       UPDATE LOOP
+    ===================================================================== */
+    function update(dt, nowSec) {
+      // Clouds drift
+      state.clouds.forEach((c) => {
+        c.x += c.spd * dt;
+        if (c.x > 1.18) c.x = -0.18;
+      });
+
+      // Ripples decay
+      for (let i = state.ripples.length - 1; i >= 0; i--) {
+        const r = state.ripples[i];
+        r.r += 42 * dt;
+        r.alpha -= 0.9 * dt;
+        if (r.alpha <= 0 || r.r >= r.maxR) state.ripples.splice(i, 1);
+      }
+
+      // Sparkles
+      for (let i = state.sparkles.length - 1; i >= 0; i--) {
+        const s = state.sparkles[i];
+        s.y += s.vy * dt;
+        s.life -= 1.1 * dt;
+        if (s.life <= 0) state.sparkles.splice(i, 1);
+      }
+
+      // Fish shadow swimming
+      const wb = getWaterBounds();
+      const minY = wb.top + (wb.bottom - wb.top) * 0.12;
+      const maxY = wb.top + (wb.bottom - wb.top) * 0.68;
+
+      state.fishes.forEach((f) => {
+        f.wobble += dt * 3;
+        if (f === state.hookedFish && (state.phase === "BITE" || state.phase === "REELING")) {
+          // Hooked fish stays at bobber
+          f.x = state.bobber.x;
+          f.y = state.bobber.y + 4;
+          if (f.golden && Math.random() < dt * 8) addGoldenSparkle(f.x, f.y);
+          return;
         }
-        attachNoHandlers(noBtn);
-        return;
+
+        if (f === state.hookedFish && state.phase === "WAITING") {
+          // Swim steadily toward the bobber
+          const dx = state.bobber.x - f.x;
+          const dy = state.bobber.y - f.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            const speed = 72;
+            f.x += (dx / dist) * speed * dt;
+            f.y += (dy / dist) * speed * dt;
+          }
+          if (f.golden && Math.random() < dt * 4) addGoldenSparkle(f.x, f.y);
+          return;
+        }
+
+        // Normal wandering
+        f.x += f.vx * dt;
+        f.y += f.vy * dt + Math.sin(f.wobble) * 4 * dt;
+        if (f.x < W * 0.12) { f.x = W * 0.12; f.vx = Math.abs(f.vx); }
+        if (f.x > W * 0.84) { f.x = W * 0.84; f.vx = -Math.abs(f.vx); }
+        if (f.y < minY) { f.y = minY; f.vy = Math.abs(f.vy); }
+        if (f.y > maxY) { f.y = maxY; f.vy = -Math.abs(f.vy); }
+        if (f.golden && Math.random() < dt * 3.5) addGoldenSparkle(f.x, f.y);
+      });
+
+      if (state.screen !== "playing") return;
+
+      // Phase: CHARGING (ancang-ancang)
+      if (state.phase === "CHARGING") {
+        state.castCharge += state.castDir * 0.85 * dt;
+        if (state.castCharge >= 1) {
+          state.castCharge = 1;
+          state.castDir = -1;
+        } else if (state.castCharge <= 0) {
+          state.castCharge = 0;
+          state.castDir = 1;
+        }
+        updateDistanceUI(state.castCharge);
       }
 
-      if (state.screen === "where") {
-        app.insertAdjacentHTML("beforeend", `
-          <span class="emoji">🤔</span>
-          <h1>Mau makan dimana?</h1>
-          <p class="subtitle">Kamu mau tentuin sendiri atau lihat pilihan yang ada?</p>
-          <div class="btn-stack">
-            <button class="btn btn-primary" id="customBtn">Mau kesini ✍️</button>
-            <button class="btn btn-secondary" id="listBtn">Mau lihat pilihan 📋</button>
-          </div>
-        `);
+      // Phase: CASTING (arc animation)
+      if (state.phase === "CASTING") {
+        state.castProgress += dt * 2.5;
+        const t = Math.min(1, state.castProgress);
+        const arcHeight = 90 * Math.sin(Math.PI * t);
+        state.bobber.x = state.bobber.startX + (state.bobber.targetX - state.bobber.startX) * t;
+        state.bobber.y = state.bobber.startY + (state.bobber.targetY - state.bobber.startY) * t - arcHeight;
 
-        document.getElementById("customBtn").addEventListener("click", () => {
-          state.customFeedback = "";
-          navigate("custom");
-        });
+        if (t >= 1) {
+          state.bobber.x = state.bobber.targetX;
+          state.bobber.y = state.bobber.targetY;
+          Sound.playSplash();
+          addRipple(state.bobber.x, state.bobber.y, 44);
+          setTimeout(() => addRipple(state.bobber.x, state.bobber.y, 32), 180);
 
-        document.getElementById("listBtn").addEventListener("click", () => {
-          state.listFeedback = "";
-          navigate("list");
-        });
-        return;
-      }
-
-      if (state.screen === "custom") {
-        const feedbackHtml = state.customFeedback
-          ? `<div class="feedback-box">${state.customFeedback}</div>`
-          : "";
-
-        app.insertAdjacentHTML("beforeend", `
-          <span class="emoji">📍</span>
-          <h1>Mau makan dimana nih?</h1>
-          <p class="subtitle">Ketik nama tempat yang lagi kamu pengen:</p>
-          ${feedbackHtml}
-          <form class="input-wrap" id="customForm">
-            <input type="text" id="placeInput" placeholder="Contoh: Sushi, Ramen, dll..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary">Pilih Tempat Ini</button>
-          </form>
-        `);
-
-        const input = document.getElementById("placeInput");
-        input.focus();
-
-        document.getElementById("customForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          changeBackground();
-          const val = input.value.trim();
-          if (!val) {
-            state.customFeedback = "Isi dulu dong nama tempatnya 😄";
-            render();
-            return;
-          }
-
-          if (val.toLowerCase().includes("warkop agam")) {
-            navigate("final");
-            return;
-          }
-
-          state.customAttempts += 1;
-          if (state.customAttempts < 3) {
-            state.customFeedback = `Jangan ke "${val}", coba cari yang lain ya 😅`;
-            render();
-          } else {
-            state.customFeedback = "";
-            state.listFeedback = `Jangan ke "${val}" deh, lebih baik cari di pilihan ini aja wkwk 👇`;
-            showPopup(`Jangan ke "${val}"... lebih baik cari di pilihan ini aja!`, () => {
-              state.history.push(state.screen);
-              state.screen = "list";
-              render();
+          // Choose a fish shadow (on stage 2 prefer the golden fish!)
+          let chosen = state.fishes.find((f) => f.golden);
+          if (!chosen) {
+            let closestDist = Infinity;
+            state.fishes.forEach((f) => {
+              const d = Math.hypot(f.x - state.bobber.x, f.y - state.bobber.y);
+              if (d < closestDist) {
+                closestDist = d;
+                chosen = f;
+              }
             });
           }
-        });
-        return;
+          state.hookedFish = chosen;
+          const distToFish = chosen ? Math.hypot(chosen.x - state.bobber.x, chosen.y - state.bobber.y) : 120;
+          // Wait time: doesn't bite instantly (1.8s - 4.0s depending on distance)
+          state.waitTimer = 1.8 + Math.min(2.0, distToFish / 160) + Math.random() * 1.1;
+          state.nibbleDone = false;
+          state.phase = "WAITING";
+          statusText.className = "status-text";
+          statusText.textContent = "Sabar, tunggu pelampung tenggelam";
+        }
       }
 
-      if (state.screen === "list") {
-        const remaining = ALL_PLACES.filter((p) => !state.removedPlaces.includes(p));
-        const feedbackHtml = state.listFeedback
-          ? `<div class="feedback-box">${state.listFeedback}</div>`
-          : "";
+      // Phase: WAITING
+      if (state.phase === "WAITING") {
+        state.waitTimer -= dt;
+        // Occasional soft bobber ripple
+        if (Math.random() < dt * 0.9) {
+          addRipple(state.bobber.x, state.bobber.y, 24, "rgba(255,255,255,0.45)");
+        }
+        // Small teaser nibble right before actual bite
+        if (!state.nibbleDone && state.waitTimer < 0.85 && state.waitTimer > 0.35) {
+          state.nibbleDone = true;
+          state.bobber.dip = 4;
+          addRipple(state.bobber.x, state.bobber.y, 28, "rgba(255,255,255,0.7)");
+        }
+        state.bobber.dip *= Math.pow(0.08, dt);
 
-        app.insertAdjacentHTML("beforeend", `
-          <span class="emoji">🍜</span>
-          <h1>Pilih tempat makannya:</h1>
-          <p class="subtitle">Klik salah satu yang paling kamu mau</p>
-          ${feedbackHtml}
-          <div class="btn-stack" id="placeList"></div>
-        `);
-
-        const listContainer = document.getElementById("placeList");
-        remaining.forEach((place) => {
-          const btn = document.createElement("button");
-          btn.className = "btn btn-choice";
-          btn.textContent = place;
-          btn.addEventListener("click", () => {
-            changeBackground();
-            if (place === "Warkop Agam") {
-              navigate("final");
-            } else {
-              state.removedPlaces.push(place);
-              state.listFeedback = `Coba pilih ulang, tadi "${place}" gak masuk ke database 😅`;
-              render();
-            }
-          });
-          listContainer.appendChild(btn);
-        });
-        return;
+        if (state.waitTimer <= 0) {
+          state.phase = "BITE";
+          state.biteDuration = state.stage === 2 ? 2.1 : 2.35;
+          state.biteTimer = state.biteDuration;
+          state.bobber.dip = 11;
+          // NO TEXT on bite, ONLY the yellow ! icon!
+          statusText.textContent = "";
+          Sound.playBite();
+          addRipple(state.bobber.x, state.bobber.y, 56, "rgba(255,224,102,0.92)");
+        }
       }
 
-      if (state.screen === "final") {
-        app.insertAdjacentHTML("beforeend", `
-          <span class="emoji">🥳❤️</span>
-          <h1>Yeay! Fix ke Warkop Agam ya!</h1>
-          <p class="subtitle">Makasih udah mau makan siang bareng aku. Siap-siap ya sayang, aku jemput/ketemuan sebentar lagi! 😘</p>
-          <button class="btn btn-secondary" id="resetBtn">Ulangi dari awal</button>
-        `);
+      // Phase: BITE (yellow ! icon only)
+      if (state.phase === "BITE") {
+        state.biteTimer -= dt;
+        state.bobber.dip = 8 + Math.sin(nowSec * 36) * 3.5;
+        if (Math.random() < dt * 5) {
+          addRipple(state.bobber.x, state.bobber.y, 38, "rgba(255,255,255,0.8)");
+        }
+        if (state.biteTimer <= 0) {
+          // Missed the fast tap -> fish escapes!
+          Sound.playFail();
+          if (state.hookedFish) {
+            state.hookedFish.vx = (Math.random() < 0.5 ? -1 : 1) * 90;
+          }
+          showToast("Yah telat ketuk! Ikannya kabur, coba lempar lagi ya 🐟");
+          resetToIdle(true);
+        }
+      }
 
-        document.getElementById("resetBtn").addEventListener("click", () => {
-          changeBackground();
-          state.screen = "home";
-          state.history = [];
-          state.noClickCount = 0;
-          state.noEscaping = false;
-          state.customAttempts = 0;
-          state.customFeedback = "";
-          state.removedPlaces = [];
-          state.listFeedback = "";
-          render();
-        });
+      // Phase: REELING
+      if (state.phase === "REELING") {
+        // Periodic gentle fish tug
+        state.fishPullTimer -= dt;
+        if (state.fishPullTimer <= 0) {
+          state.fishPullTimer = 0.9 + Math.random() * 1.1;
+          const intensity = state.stage === 2 ? 17 : 11;
+          state.fishPullForce = (Math.random() < 0.6 ? 1 : -0.45) * intensity;
+        }
+        state.fishPullForce *= Math.pow(0.35, dt);
+
+        if (state.isHolding) {
+          state.tension += (44 + state.fishPullForce) * dt;
+          state.reelAngle += dt * 16;
+          Sound.playReelTick(dt);
+        } else {
+          state.tension -= (36 - state.fishPullForce * 0.45) * dt;
+        }
+        state.tension = Math.max(2, Math.min(98, state.tension));
+
+        // Distance reeling speed & danger zones
+        const inGray = state.tension < 16;
+        const inRed = state.tension > 84;
+        const inYellow = state.tension >= 68 && state.tension <= 84;
+
+        if (state.isHolding && !inGray) {
+          const speed = inYellow ? 2.55 : inRed ? 1.5 : 2.15;
+          state.reelDistance -= speed * dt;
+        } else if (inGray) {
+          state.reelDistance = Math.min(state.maxReelDistance, state.reelDistance + 0.55 * dt);
+        }
+
+        // Danger timers (~1.9s grace period with warning!)
+        if (inRed) {
+          state.snapDanger += dt / 1.9;
+          state.slackDanger = Math.max(0, state.slackDanger - dt * 1.4);
+          state.rodShake = 4.5;
+          dangerTrack.classList.add("active");
+          dangerFill.style.width = `${Math.min(100, state.snapDanger * 100)}%`;
+          warningPill.className = "warning-pill red";
+          warningPill.textContent = "⚠️ Pancing akan putus! Lepas sebentar!";
+          state.warnSoundAcc += dt;
+          if (state.warnSoundAcc >= 0.35) {
+            state.warnSoundAcc = 0;
+            Sound.playWarn(true);
+          }
+        } else if (inGray) {
+          state.slackDanger += dt / 2.0;
+          state.snapDanger = Math.max(0, state.snapDanger - dt * 1.4);
+          state.rodShake = 1;
+          dangerTrack.classList.add("active");
+          dangerFill.style.width = `${Math.min(100, state.slackDanger * 100)}%`;
+          warningPill.className = "warning-pill gray";
+          warningPill.textContent = "⚠️ Ikan akan lepas! Tahan untuk gulung!";
+          state.warnSoundAcc += dt;
+          if (state.warnSoundAcc >= 0.42) {
+            state.warnSoundAcc = 0;
+            Sound.playWarn(false);
+          }
+        } else {
+          state.snapDanger = Math.max(0, state.snapDanger - dt * 1.2);
+          state.slackDanger = Math.max(0, state.slackDanger - dt * 1.2);
+          state.rodShake = state.isHolding ? 1.5 : 0.4;
+          const maxD = Math.max(state.snapDanger, state.slackDanger);
+          if (maxD > 0.05) {
+            dangerTrack.classList.add("active");
+            dangerFill.style.width = `${maxD * 100}%`;
+          } else {
+            dangerTrack.classList.remove("active");
+          }
+          warningPill.className = "warning-pill";
+          warningPill.textContent = "";
+        }
+
+        // Move bobber closer & side-to-side struggle
+        const progress = 1 - Math.max(0, state.reelDistance) / state.maxReelDistance;
+        const struggleAmp = state.stage === 2 ? 48 : 30;
+        const targetX = W * 0.5 + Math.sin(nowSec * (state.stage === 2 ? 5.2 : 3.6)) * struggleAmp * (1 - progress * 0.6);
+        const startY = state.bobber.targetY;
+        const endY = wb.top + (wb.bottom - wb.top) * 0.78;
+        state.bobber.x += (targetX - state.bobber.x) * Math.min(1, dt * 4);
+        state.bobber.y = startY + (endY - startY) * progress;
+
+        if (Math.random() < dt * 6) {
+          addRipple(state.bobber.x, state.bobber.y, 32, state.stage === 2 ? "rgba(255,224,102,0.85)" : "rgba(255,255,255,0.75)");
+        }
+
+        // Update UI pointer & distance
+        tensionPointer.style.left = `${state.tension}%`;
+        distLeftText.textContent = `${Math.max(0, Math.ceil(state.reelDistance))} m lagi`;
+        updateDistanceUI((state.reelDistance - 4) / 16);
+
+        // Fail checks
+        if (state.snapDanger >= 1) {
+          Sound.playFail();
+          showToast("Aduh! Pancingnya putus karena terlalu tegang. Coba lempar lagi ya 😅");
+          resetToIdle(true);
+          return;
+        }
+        if (state.slackDanger >= 1) {
+          Sound.playFail();
+          showToast("Yah, ikannya lepas karena senar terlalu kendor. Coba lempar lagi ya 🐟");
+          resetToIdle(true);
+          return;
+        }
+
+        // Catch success!
+        if (state.reelDistance <= 0) {
+          onCatchSuccess();
+        }
       }
     }
 
-    render();
+    /* =====================================================================
+       DRAW SCENE (SUNNY DAYTIME 11.15 WIB — WARUNG LIFE SIMULATOR STYLE)
+    ===================================================================== */
+    function drawScene(nowSec) {
+      const wb = getWaterBounds();
+
+      // 1. Bright Daytime Sky (11.15 WIB)
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, wb.top);
+      skyGrad.addColorStop(0, "#38b6ff");
+      skyGrad.addColorStop(0.58, "#87dcff");
+      skyGrad.addColorStop(1, "#e0f7ff");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, wb.top);
+
+      // Midday Sun (high & bright)
+      const sunX = W * 0.66;
+      const sunY = H * 0.13;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
+      sunGlow.addColorStop(0, "rgba(255, 253, 214, 1)");
+      sunGlow.addColorStop(0.28, "rgba(255, 240, 150, 0.72)");
+      sunGlow.addColorStop(1, "rgba(255, 240, 150, 0)");
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fffbe0";
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Drifting soft clouds
+      state.clouds.forEach((c) => {
+        const cx = c.x * W;
+        const cy = c.y * H;
+        const s = c.s;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 22 * s, cy - 5 * s, 24 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 46 * s, cy, 18 * s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Distant soft green-blue hills
+      ctx.fillStyle = "#7ec49b";
+      ctx.beginPath();
+      ctx.moveTo(0, wb.top - 22);
+      ctx.quadraticCurveTo(W * 0.25, wb.top - 78, W * 0.55, wb.top - 34);
+      ctx.quadraticCurveTo(W * 0.8, wb.top - 72, W, wb.top - 28);
+      ctx.lineTo(W, wb.top);
+      ctx.lineTo(0, wb.top);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Far bank grass strip
+      const bankTop = wb.top - 42;
+      const bankGrad = ctx.createLinearGradient(0, bankTop, 0, wb.top);
+      bankGrad.addColorStop(0, "#70a845");
+      bankGrad.addColorStop(1, "#558a34");
+      ctx.fillStyle = bankGrad;
+      ctx.fillRect(0, bankTop, W, 42);
+
+      // Puffy rounded cartoon trees along far bank (just like screenshot!)
+      state.trees.forEach((t) => {
+        const tx = t.xRatio * W;
+        const ty = bankTop + 4;
+        // Shadow canopy
+        ctx.fillStyle = t.hue;
+        ctx.beginPath();
+        ctx.arc(tx, ty - t.h * 0.7, t.r, 0, Math.PI * 2);
+        ctx.arc(tx - t.r * 0.65, ty - t.h * 0.2, t.r * 0.78, 0, Math.PI * 2);
+        ctx.arc(tx + t.r * 0.65, ty - t.h * 0.25, t.r * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        // Sunlit top highlight
+        ctx.fillStyle = t.hi;
+        ctx.beginPath();
+        ctx.arc(tx - t.r * 0.15, ty - t.h * 0.9, t.r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Small reeds on far bank
+      ctx.strokeStyle = "#2d5a20";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 36; i++) {
+        const rx = (i / 35) * W;
+        ctx.beginPath();
+        ctx.moveTo(rx, wb.top - 5);
+        ctx.lineTo(rx + ((i % 3) - 1) * 4, wb.top - 18 - (i % 4) * 3);
+        ctx.stroke();
+      }
+
+      // Pebbles/rocks along far riverbank (matching screenshot!)
+      state.rocks.forEach((r) => {
+        const rx = r.xRatio * W;
+        const ry = wb.top - 2;
+        ctx.fillStyle = r.shade;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, r.rx, r.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath();
+        ctx.ellipse(rx - r.rx * 0.2, ry - r.ry * 0.25, r.rx * 0.45, r.ry * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3. Sunny Daytime River
+      const waterGrad = ctx.createLinearGradient(0, wb.top, 0, H);
+      waterGrad.addColorStop(0, "#3ea8d4");
+      waterGrad.addColorStop(0.45, "#2d92bd");
+      waterGrad.addColorStop(1, "#1e6e96");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, wb.top, W, H - wb.top);
+
+      // Sun shimmer path across river
+      const shimmerX = sunX;
+      for (let i = 0; i < 24; i++) {
+        const y = wb.top + 8 + i * ((H - wb.top) / 24);
+        const spread = 24 + i * 3.8;
+        const waveShift = Math.sin(nowSec * 2.2 + i * 0.7) * 10;
+        ctx.fillStyle = `rgba(255, 250, 205, ${0.32 - i * 0.008})`;
+        drawRoundRect(ctx, shimmerX - spread / 2 + waveShift, y, spread, 5, 3);
+        ctx.fill();
+      }
+
+      // Soft ambient water lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 12; i++) {
+        const ly = wb.top + 18 + (i * 37) % Math.max(80, H - wb.top - 40);
+        const lx = ((i * 157 + nowSec * 14) % (W + 120)) - 60;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 42, ly);
+        ctx.stroke();
+      }
+
+      // 4. Fish Shadows (dark circular shadows like Warung Life Simulator!)
+      state.fishes.forEach((f) => {
+        ctx.save();
+        if (f.golden) {
+          // Special subtle golden glow for Ikan Dewa Emas on stage 3
+          const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 2.1);
+          g.addColorStop(0, "rgba(255, 215, 64, 0.72)");
+          g.addColorStop(0.55, "rgba(255, 193, 7, 0.25)");
+          g.addColorStop(1, "rgba(255, 193, 7, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Outer soft halo
+        ctx.strokeStyle = f.golden ? "rgba(255, 236, 153, 0.55)" : "rgba(15, 45, 68, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r + 4 + Math.sin(f.wobble) * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dark circular shadow
+        ctx.fillStyle = f.golden ? "rgba(196, 132, 12, 0.72)" : "rgba(15, 38, 56, 0.55)";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Aim landing preview while holding ancang-ancang (CHARGING)
+      if (state.phase === "CHARGING") {
+        const aimY = chargeToWaterY(state.castCharge);
+        const aimX = state.pointerX;
+        const meters = chargeToMeters(state.castCharge);
+        ctx.save();
+        // Subtle dashed trajectory arc from rod tip
+        ctx.strokeStyle = "rgba(255, 249, 219, 0.72)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.54 + 18, H * 0.53 + state.castCharge * 22);
+        ctx.quadraticCurveTo((W * 0.54 + aimX) * 0.5, Math.min(H * 0.45, aimY - 75), aimX, aimY);
+        ctx.stroke();
+
+        // Target splash ring
+        ctx.strokeStyle = "rgba(255, 243, 191, 0.96)";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.ellipse(aimX, aimY, 22, 12, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(255, 224, 102, 0.28)";
+        ctx.fill();
+
+        // Distance tag above aim ring
+        ctx.font = "800 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff9db";
+        ctx.strokeStyle = "rgba(27,42,68,0.85)";
+        ctx.lineWidth = 3;
+        ctx.strokeText(`${meters} m`, aimX, aimY - 17);
+        ctx.fillText(`${meters} m`, aimX, aimY - 17);
+        ctx.restore();
+      }
+
+      // Water Ripples
+      state.ripples.forEach((r) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, r.alpha);
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.r, r.r * 0.48, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Golden Sparkles
+      state.sparkles.forEach((s) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = "#fff3bf";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 5. Bobber, Fishing Line, Rod & Hands
+      const rodBaseX = W * 0.54;
+      const rodBaseY = H * 0.94;
+      const chargePull = state.phase === "CHARGING" ? state.castCharge * 22 : 0;
+      const shakeX = state.rodShake ? (Math.random() - 0.5) * state.rodShake : 0;
+      const bendX = state.phase === "REELING" ? (state.bobber.x - rodBaseX) * 0.14 : 0;
+      const bendY = state.phase === "REELING" ? (state.tension / 100) * 32 : 0;
+
+      const rodTipX = rodBaseX + 18 + bendX + shakeX;
+      const rodTipY = H * 0.53 + chargePull + bendY;
+
+      const showBobber = ["CASTING", "WAITING", "BITE", "REELING"].includes(state.phase);
+      if (showBobber) {
+        const bx = state.bobber.x;
+        const by = state.bobber.y + state.bobber.dip;
+
+        // Curved white fishing line (matching screenshot 3!)
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        const sag = state.phase === "REELING"
+          ? Math.max(4, (100 - state.tension) * 0.9)
+          : 26;
+        const ctrlX = (rodTipX + bx) * 0.5;
+        const ctrlY = Math.max(rodTipY, by) + sag * 0.55;
+        ctx.quadraticCurveTo(ctrlX, ctrlY, bx, by);
+        ctx.stroke();
+        ctx.restore();
+
+        // Red-and-white Bobber
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, by, 7.5, Math.PI, 0);
+        ctx.fillStyle = "#fa5252";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(bx, by, 7.5, 0, Math.PI);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = "#1f2937";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // YELLOW ! ICON ONLY ON BITE (exact screenshot 1 style!)
+        if (state.phase === "BITE") {
+          const bounce = Math.sin(nowSec * 22) * 5;
+          const ix = bx;
+          const iy = by - 46 + bounce;
+          ctx.save();
+          ctx.fillStyle = "#ffe066";
+          ctx.strokeStyle = "#2b2100";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(ix, iy, 23, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#2b2100";
+          ctx.font = "900 30px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("!", ix, iy + 1);
+          ctx.restore();
+        }
+      }
+
+      // 6. Foreground Grass along bottom edge
+      state.grass.forEach((g) => {
+        const gx = g.xRatio * W;
+        const sway = Math.sin(nowSec * 1.8 + g.phase) * 4;
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(gx, H + 4);
+        ctx.quadraticCurveTo(gx + g.lean * 0.5, H - g.h * 0.5, gx + g.lean + sway, H - g.h);
+        ctx.stroke();
+      });
+
+      // 7. First-person Fishing Rod & Hands (matching screenshot style!)
+      drawRodAndHands(rodBaseX, rodBaseY, rodTipX, rodTipY, chargePull);
+    }
+
+    function drawRodAndHands(baseX, baseY, tipX, tipY, chargePull) {
+      ctx.save();
+      const ctrlX = (baseX + tipX) * 0.52 + 8;
+      const ctrlY = (baseY + tipY) * 0.48;
+
+      // Black rod shaft
+      ctx.strokeStyle = "#1c1f24";
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY + 18);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+      ctx.stroke();
+
+      // Red accent bands & line guides along rod
+      for (let t of [0.28, 0.48, 0.68, 0.85]) {
+        const inv = 1 - t;
+        const px = inv * inv * baseX + 2 * inv * t * ctrlX + t * t * tipX;
+        const py = inv * inv * (baseY + 18) + 2 * inv * t * ctrlY + t * t * tipY;
+        ctx.fillStyle = "#e03131";
+        ctx.beginPath();
+        ctx.arc(px, py, 5 - t * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e03131";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px - 6, py, 4.5 - t * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Spinning Reel (white & red like screenshot)
+      const reelX = baseX - 2;
+      const reelY = baseY - 68 + chargePull * 0.4;
+      ctx.fillStyle = "#c92a2a";
+      drawRoundRect(ctx, reelX - 18, reelY - 14, 36, 28, 7);
+      ctx.fill();
+      ctx.fillStyle = "#f1f3f5";
+      drawRoundRect(ctx, reelX - 11, reelY - 12, 22, 24, 5);
+      ctx.fill();
+
+      // Reel crank arm spinning when reeling
+      const crankX = reelX - 22 + Math.cos(state.reelAngle) * 7;
+      const crankY = reelY + Math.sin(state.reelAngle) * 7;
+      ctx.strokeStyle = "#343a40";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(reelX - 15, reelY);
+      ctx.lineTo(crankX, crankY);
+      ctx.stroke();
+
+      // Stylized left hand (on reel crank)
+      ctx.fillStyle = "#e8ad86";
+      ctx.strokeStyle = "#c2825b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(baseX - 130, H + 12);
+      ctx.quadraticCurveTo(baseX - 75, reelY + 26, crankX + 8, crankY + 4);
+      ctx.quadraticCurveTo(crankX - 4, crankY - 14, baseX - 64, reelY + 4);
+      ctx.lineTo(baseX - 95, H + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Stylized right hand (holding rod grip)
+      ctx.beginPath();
+      ctx.moveTo(baseX + 82, H + 12);
+      ctx.quadraticCurveTo(baseX + 34, baseY - 34, baseX + 12, baseY - 56 + chargePull * 0.35);
+      ctx.quadraticCurveTo(baseX - 12, baseY - 48 + chargePull * 0.35, baseX + 4, baseY - 18);
+      ctx.lineTo(baseX + 32, H + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* =====================================================================
+       CATCH PROGRESSION & MODALS
+    ===================================================================== */
+    function cleanupDodgeBtn() {
+      const existing = document.getElementById("dodgeNoBtn");
+      if (existing) existing.remove();
+    }
+
+    function onCatchSuccess() {
+      state.screen = "modal";
+      state.isHolding = false;
+      tensionPanel.classList.remove("show");
+      statusText.textContent = "";
+      cleanupDodgeBtn();
+
+      if (state.stage === 0) {
+        Sound.playCatchPaper();
+        showPaperModal1();
+      } else if (state.stage === 1) {
+        Sound.playCatchPaper();
+        showPaperModal2();
+      } else {
+        Sound.playCatchDeity();
+        showDeityFishModal();
+      }
+    }
+
+    function showPaperModal1() {
+      catchCard.innerHTML = `
+        <div class="badge-noon">📦 Tangkapan 1 / 3</div>
+        <h1>Lho, Bukan Ikan?!</h1>
+        <div class="plastic-pouch">
+          <span class="water-drop" style="width:9px;height:12px;top:24px;left:18px;"></span>
+          <span class="water-drop" style="width:7px;height:9px;top:46px;right:20px;"></span>
+          <span class="water-drop" style="width:10px;height:13px;bottom:18px;left:34px;"></span>
+          <div class="paper-sheet">
+            <div class="paper-label">💌 Pesan Kering di Dalam Plastik</div>
+            <div class="paper-text" id="paper1Text">Free gak hari ini?</div>
+          </div>
+        </div>
+        <div class="plastic-caption">✨ Dibungkus plastik rapat biar kertasnya gak basah!</div>
+        <div class="btn-row" id="paper1Btns">
+          <button class="btn btn-green" id="btnFree">Free 😊</button>
+          <button class="btn btn-secondary" id="btnNotFree">Gak Free</button>
+        </div>
+      `;
+
+      catchOverlay.classList.add("show");
+
+      document.getElementById("btnFree").onclick = () => {
+        Sound.playClick();
+        finishStageAndContinue(1, "Yeay free! Lanjut mancing lagi yuk 🎣");
+      };
+
+      document.getElementById("btnNotFree").onclick = () => {
+        Sound.playDodge();
+        document.getElementById("paper1Text").textContent = "Ayo dong, udah aku kosongin waktuku looh 🥺";
+        const btns = document.getElementById("paper1Btns");
+        btns.innerHTML = `<button class="btn btn-green btn-full" id="btnYesFree">Iya deh, free!</button>`;
+        document.getElementById("btnYesFree").onclick = () => {
+          Sound.playClick();
+          finishStageAndContinue(1, "Asiiik! Lanjut mancing lagi yuk 🎣");
+        };
+      };
+    }
+
+    function showPaperModal2() {
+      catchCard.innerHTML = `
+        <div class="badge-noon">📦 Tangkapan 2 / 3</div>
+        <h1>Dapat Pesan Lagi!</h1>
+        <div class="plastic-pouch">
+          <span class="water-drop" style="width:8px;height:11px;top:22px;right:28px;"></span>
+          <span class="water-drop" style="width:10px;height:13px;bottom:22px;left:22px;"></span>
+          <span class="water-drop" style="width:7px;height:9px;top:52px;left:16px;"></span>
+          <div class="paper-sheet">
+            <div class="paper-label">💌 Pesan Kering di Dalam Plastik</div>
+            <div class="paper-text" id="paper2Text">Kita makan siang bareng yuk?</div>
+          </div>
+        </div>
+        <div class="plastic-caption">✨ Tetap kering &amp; aman di dalam plastik!</div>
+        <div class="btn-row" id="paper2Btns">
+          <button class="btn btn-primary" id="btnMau">Mau ❤️</button>
+          <button class="btn btn-secondary" id="btnTidak">Tidak</button>
+        </div>
+      `;
+
+      catchOverlay.classList.add("show");
+
+      const textEl = document.getElementById("paper2Text");
+      const btnMau = document.getElementById("btnMau");
+      const btnTidak = document.getElementById("btnTidak");
+
+      btnMau.onclick = () => {
+        Sound.playClick();
+        cleanupDodgeBtn();
+        finishStageAndContinue(2, "Yeay!! Lanjut mancing terakhir, ada ikan berkilau emas di air! ✨");
+      };
+
+      let lastDodge = 0;
+      function dodgeTidak(e) {
+        if (e) e.preventDefault();
+        const now = Date.now();
+        if (now - lastDodge < 130) return;
+        lastDodge = now;
+        Sound.playDodge();
+        textEl.textContent = "Eits, eits... pilih mau doong... 😋";
+
+        // Move button out to body so it can run freely around the viewport
+        if (btnTidak.parentElement !== document.body) {
+          btnTidak.id = "dodgeNoBtn";
+          btnTidak.classList.add("btn-dodge");
+          document.body.appendChild(btnTidak);
+        }
+
+        const pad = 20;
+        const bw = btnTidak.offsetWidth || 96;
+        const bh = btnTidak.offsetHeight || 46;
+        const maxX = Math.max(pad, window.innerWidth - bw - pad);
+        const maxY = Math.max(pad, window.innerHeight - bh - pad);
+        const rx = Math.floor(pad + Math.random() * (maxX - pad));
+        const ry = Math.floor(pad + Math.random() * (maxY - pad));
+        btnTidak.style.left = `${rx}px`;
+        btnTidak.style.top = `${ry}px`;
+      }
+
+      btnTidak.addEventListener("pointerdown", dodgeTidak);
+      btnTidak.addEventListener("mouseenter", () => {
+        if (btnTidak.classList.contains("btn-dodge")) dodgeTidak();
+      });
+      btnTidak.addEventListener("click", dodgeTidak);
+    }
+
+    function showDeityFishModal() {
+      catchCard.innerHTML = `
+        <div class="badge-noon" style="background:#fff3bf;color:#9c5700;border-color:#ffd43b;">👑 Tangkapan Legendaris • 3 / 3</div>
+        <h1>IKAN DEWA EMAS!</h1>
+        <div class="deity-stage">
+          <div class="deity-halo"></div>
+          ${getGoldenDeityFishSVG()}
+        </div>
+        <div class="deity-message">
+          “Tunggu aku yaa nanti aku jemput jam 12 siang, selamat menikmati ikan dewa dulu yaa ✨”
+        </div>
+        <button class="btn btn-gold btn-full" id="btnFinishGame">Simpan ke Akuarium 🐠</button>
+      `;
+
+      catchOverlay.classList.add("show");
+
+      document.getElementById("btnFinishGame").onclick = () => {
+        Sound.playClick();
+        catchOverlay.classList.remove("show");
+        state.completed = true;
+        localStorage.setItem(STORAGE_KEY, "done");
+        hud.classList.remove("active");
+        state.screen = "loading";
+        showLoadingScreen("Menyiapkan akuarium untuk Ikan Dewa Emas... ✨");
+      };
+    }
+
+    function finishStageAndContinue(nextStage, toastMessage) {
+      catchOverlay.classList.remove("show");
+      state.stage = nextStage;
+      updateHUDMeta();
+      spawnFishes();
+      state.screen = "playing";
+      resetToIdle(true);
+      showToast(toastMessage, 3200);
+    }
+
+    /* =====================================================================
+       AQUARIUM ANIMATION ON ENDING SCREEN
+    ===================================================================== */
+    let aquariumRAF = null;
+
+    function stopAquariumAnim() {
+      if (aquariumRAF) {
+        cancelAnimationFrame(aquariumRAF);
+        aquariumRAF = null;
+      }
+    }
+
+    function startAquariumAnim() {
+      stopAquariumAnim();
+      const aqCanvas = document.getElementById("aquariumCanvas");
+      if (!aqCanvas) return;
+      const aCtx = aqCanvas.getContext("2d");
+
+      const rect = aqCanvas.getBoundingClientRect();
+      const aw = Math.max(280, Math.floor(rect.width));
+      const ah = Math.max(180, Math.floor(rect.height));
+      aqCanvas.width = aw * dpr;
+      aqCanvas.height = ah * dpr;
+      aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bubbles = Array.from({ length: 16 }, () => ({
+        x: Math.random() * aw,
+        y: Math.random() * ah,
+        r: 2 + Math.random() * 4.5,
+        vy: 18 + Math.random() * 24,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      const aqSparkles = Array.from({ length: 10 }, () => ({
+        x: aw * 0.5,
+        y: ah * 0.45,
+        life: Math.random()
+      }));
+
+      let fishX = aw * 0.45;
+      let fishY = ah * 0.45;
+      let fishDir = 1;
+      let prevT = performance.now();
+
+      function drawAquariumFish(x, y, dir, t) {
+        aCtx.save();
+        aCtx.translate(x, y);
+        aCtx.scale(dir, 1);
+
+        const tailWag = Math.sin(t * 7) * 8;
+
+        // Golden glow aura
+        const glow = aCtx.createRadialGradient(0, 0, 6, 0, 0, 56);
+        glow.addColorStop(0, "rgba(255, 232, 128, 0.55)");
+        glow.addColorStop(1, "rgba(255, 212, 59, 0)");
+        aCtx.fillStyle = glow;
+        aCtx.beginPath();
+        aCtx.arc(0, 0, 56, 0, Math.PI * 2);
+        aCtx.fill();
+
+        // Flowing celestial tail
+        aCtx.fillStyle = "#fcc419";
+        aCtx.strokeStyle = "#b45309";
+        aCtx.lineWidth = 1.6;
+        aCtx.beginPath();
+        aCtx.moveTo(-26, 0);
+        aCtx.quadraticCurveTo(-48, -22 + tailWag, -56, -6 + tailWag);
+        aCtx.quadraticCurveTo(-42, 0, -56, 14 + tailWag);
+        aCtx.quadraticCurveTo(-40, 24 + tailWag, -26, 4);
+        aCtx.closePath();
+        aCtx.fill();
+        aCtx.stroke();
+
+        // Top fin
+        aCtx.fillStyle = "#ffe066";
+        aCtx.beginPath();
+        aCtx.moveTo(-14, -14);
+        aCtx.quadraticCurveTo(2, -32, 14, -14);
+        aCtx.closePath();
+        aCtx.fill();
+        aCtx.stroke();
+
+        // Body
+        const bodyGrad = aCtx.createLinearGradient(-28, -16, 30, 16);
+        bodyGrad.addColorStop(0, "#f59f00");
+        bodyGrad.addColorStop(0.5, "#ffd43b");
+        bodyGrad.addColorStop(1, "#fff3bf");
+        aCtx.fillStyle = bodyGrad;
+        aCtx.beginPath();
+        aCtx.ellipse(2, 0, 30, 17, 0, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.stroke();
+
+        // Tiny crown
+        aCtx.fillStyle = "#ffe066";
+        aCtx.beginPath();
+        aCtx.moveTo(6, -15);
+        aCtx.lineTo(9, -24);
+        aCtx.lineTo(14, -18);
+        aCtx.lineTo(18, -26);
+        aCtx.lineTo(22, -16);
+        aCtx.closePath();
+        aCtx.fill();
+        aCtx.stroke();
+
+        // Eye
+        aCtx.fillStyle = "#fff";
+        aCtx.beginPath();
+        aCtx.arc(18, -3, 4.2, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = "#1e293b";
+        aCtx.beginPath();
+        aCtx.arc(19.2, -3, 2.2, 0, Math.PI * 2);
+        aCtx.fill();
+
+        aCtx.restore();
+      }
+
+      function tickAq(now) {
+        const dt = Math.min(0.05, (now - prevT) / 1000);
+        prevT = now;
+        const t = now / 1000;
+
+        // Water background
+        const bg = aCtx.createLinearGradient(0, 0, 0, ah);
+        bg.addColorStop(0, "#66d1f7");
+        bg.addColorStop(0.6, "#2c95c7");
+        bg.addColorStop(1, "#185d87");
+        aCtx.fillStyle = bg;
+        aCtx.fillRect(0, 0, aw, ah);
+
+        // Light rays from top
+        aCtx.save();
+        for (let i = 0; i < 3; i++) {
+          const rx = aw * (0.2 + i * 0.28) + Math.sin(t + i) * 8;
+          const rg = aCtx.createLinearGradient(rx, 0, rx + 24, ah * 0.78);
+          rg.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+          rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          aCtx.fillStyle = rg;
+          aCtx.beginPath();
+          aCtx.moveTo(rx - 18, 0);
+          aCtx.lineTo(rx + 18, 0);
+          aCtx.lineTo(rx + 46, ah * 0.8);
+          aCtx.lineTo(rx - 4, ah * 0.8);
+          aCtx.closePath();
+          aCtx.fill();
+        }
+        aCtx.restore();
+
+        // Sandy aquarium floor & pebbles
+        aCtx.fillStyle = "#e6c994";
+        aCtx.beginPath();
+        aCtx.moveTo(0, ah - 26);
+        aCtx.quadraticCurveTo(aw * 0.3, ah - 34, aw * 0.65, ah - 24);
+        aCtx.quadraticCurveTo(aw * 0.85, ah - 20, aw, ah - 28);
+        aCtx.lineTo(aw, ah);
+        aCtx.lineTo(0, ah);
+        aCtx.closePath();
+        aCtx.fill();
+
+        // Swaying aquatic plants
+        [0.12, 0.2, 0.78, 0.86].forEach((xr, idx) => {
+          const px = aw * xr;
+          const h = 48 + (idx % 2) * 20;
+          aCtx.strokeStyle = idx % 2 === 0 ? "#2f9e44" : "#40c057";
+          aCtx.lineWidth = 6;
+          aCtx.lineCap = "round";
+          aCtx.beginPath();
+          aCtx.moveTo(px, ah - 18);
+          aCtx.quadraticCurveTo(
+            px + Math.sin(t * 2 + idx) * 10,
+            ah - 18 - h * 0.5,
+            px + Math.sin(t * 2 + idx + 1) * 14,
+            ah - 18 - h
+          );
+          aCtx.stroke();
+        });
+
+        // Swim Golden Deity Fish
+        fishX += fishDir * 44 * dt;
+        fishY = ah * 0.43 + Math.sin(t * 1.9) * 16;
+        if (fishX > aw - 70) fishDir = -1;
+        if (fishX < 70) fishDir = 1;
+        drawAquariumFish(fishX, fishY, fishDir, t);
+
+        // Golden shimmer sparkles trailing fish
+        aqSparkles.forEach((sp) => {
+          sp.life -= dt * 0.85;
+          if (sp.life <= 0) {
+            sp.x = fishX - fishDir * (14 + Math.random() * 24);
+            sp.y = fishY + (Math.random() - 0.5) * 20;
+            sp.life = 1;
+          }
+          aCtx.fillStyle = `rgba(255, 249, 219, ${sp.life})`;
+          aCtx.beginPath();
+          aCtx.arc(sp.x, sp.y - (1 - sp.life) * 14, 2.4 * sp.life, 0, Math.PI * 2);
+          aCtx.fill();
+        });
+
+        // Rising bubbles
+        bubbles.forEach((b) => {
+          b.y -= b.vy * dt;
+          if (b.y < -8) {
+            b.y = ah - 22;
+            b.x = 20 + Math.random() * (aw - 40);
+          }
+          const bx = b.x + Math.sin(t * 3 + b.phase) * 4;
+          aCtx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+          aCtx.lineWidth = 1.3;
+          aCtx.beginPath();
+          aCtx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+          aCtx.stroke();
+        });
+
+        aquariumRAF = requestAnimationFrame(tickAq);
+      }
+      aquariumRAF = requestAnimationFrame(tickAq);
+    }
+
+    /* =====================================================================
+       FRONT / LOADING / AQUARIUM SCREEN RENDERING
+    ===================================================================== */
+    function showLoadingScreen(subtitleText = "Menyiapkan joran, sungai cerah, dan kejutan kecil buat kamu...") {
+      stopAquariumAnim();
+      frontOverlay.classList.add("show");
+      frontCard.innerHTML = `
+        <div class="badge-noon">☀️ 11.15 WIB • Tepi Sungai</div>
+        <h1>Mancing Siang Hari</h1>
+        <p class="panel-sub">${subtitleText}</p>
+        <div class="loading-box">
+          <div style="font-size:44px;">${state.completed ? "🐠✨" : "🎣"}</div>
+          <div class="loading-bar-bg"><div class="loading-bar-fill" id="loadFill"></div></div>
+          <div class="loading-pct" id="loadPct">0%</div>
+        </div>
+      `;
+
+      let pct = 0;
+      const loadFill = document.getElementById("loadFill");
+      const loadPct = document.getElementById("loadPct");
+      const interval = setInterval(() => {
+        pct = Math.min(100, pct + 8 + Math.random() * 10);
+        loadFill.style.width = `${pct}%`;
+        loadPct.textContent = `${Math.floor(pct)}%`;
+        if (pct >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            state.screen = "menu";
+            showFrontScreen();
+          }, 220);
+        }
+      }, 75);
+    }
+
+    function showFrontScreen() {
+      cleanupDodgeBtn();
+      hud.classList.remove("active");
+      frontOverlay.classList.add("show");
+
+      if (state.completed) {
+        frontCard.innerHTML = `
+          <div class="badge-noon" style="background:#fff3bf;color:#9c5700;border-color:#ffd43b;">👑 Koleksi Ikan Dewa Emas</div>
+          <h1>Akuarium Ikan Dewa</h1>
+          <p class="panel-sub">Ikan dewa emasmu lagi berenang santai sambil nunggu jam makan siang ✨</p>
+          <div class="aquarium-wrap">
+            <div class="aquarium-frame">
+              <canvas id="aquariumCanvas"></canvas>
+              <div class="aquarium-glass"></div>
+            </div>
+            <div class="aquarium-base"></div>
+            <div class="sticky-note">
+              <p>Tunggu aku yaa nanti aku jemput jam 12 siang ❤️</p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="btnReplay">Main Lagi 🎣</button>
+            <button class="btn btn-secondary" id="btnShowGuide">Panduan</button>
+          </div>
+        `;
+        requestAnimationFrame(startAquariumAnim);
+
+        document.getElementById("btnReplay").onclick = () => {
+          Sound.ensureCtx();
+          Sound.startAmbience();
+          Sound.playClick();
+          stopAquariumAnim();
+          startNewGame();
+        };
+
+        document.getElementById("btnShowGuide").onclick = () => {
+          Sound.playClick();
+          helpOverlay.classList.add("show");
+        };
+      } else {
+        stopAquariumAnim();
+        frontCard.innerHTML = `
+          <div class="badge-noon">☀️ 11.15 WIB • Siang Cerah</div>
+          <h1>Mancing Siang Hari 🎣</h1>
+          <p class="panel-sub">Yuk santai mancing sebentar di tepi sungai, siapa tahu dapat sesuatu yang spesial!</p>
+          <div class="guide-list">
+            <div class="guide-item"><span class="guide-num">1</span><span><b>Tekan &amp; tahan</b> di air untuk ancang-ancang lempar ke bayangan bulat (atur jarak <b>Dekat / Tengah / Jauh</b>), lalu <b>lepas</b>.</span></div>
+            <div class="guide-item"><span class="guide-num">2</span><span>Tunggu sampai muncul ikon <b>!</b> kuning, lalu <b>ketuk cepat</b> sebelum ikannya kabur!</span></div>
+            <div class="guide-item"><span class="guide-num">3</span><span><b>Tekan tahan &amp; lepas</b> untuk menggulung senar. Jaga di zona <b>Hijau</b> — jangan sampai ke <b>Merah</b> (putus) atau <b>Abu-abu</b> (lepas).</span></div>
+            <div class="guide-item"><span class="guide-num">4</span><span>Tarik sampai <b>0 m</b> untuk melihat kejutan tangkapanmu!</span></div>
+          </div>
+          <button class="btn btn-gold btn-full" id="btnStart">Mulai Mancing! 🎣</button>
+        `;
+
+        document.getElementById("btnStart").onclick = () => {
+          Sound.ensureCtx();
+          Sound.startAmbience();
+          Sound.playClick();
+          startNewGame();
+        };
+      }
+    }
+
+    function startNewGame() {
+      frontOverlay.classList.remove("show");
+      hud.classList.add("active");
+      state.stage = 0;
+      state.screen = "playing";
+      updateHUDMeta();
+      spawnFishes();
+      resetToIdle(true);
+    }
+
+    /* =====================================================================
+       HUD BUTTONS
+    ===================================================================== */
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      Sound.ensureCtx();
+      const on = Sound.toggle();
+      soundBtn.textContent = on ? "🔊" : "🔇";
+    });
+
+    helpBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      Sound.playClick();
+      helpOverlay.classList.add("show");
+    });
+
+    closeHelpBtn.addEventListener("click", () => {
+      Sound.playClick();
+      helpOverlay.classList.remove("show");
+    });
+
+    selesaiBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      Sound.playClick();
+      resetToIdle(false);
+      state.screen = "menu";
+      showFrontScreen();
+    });
+
+    /* =====================================================================
+       MAIN ANIMATION LOOP
+    ===================================================================== */
+    resizeCanvas();
+    initEnvironment();
+    showLoadingScreen();
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt, now / 1000);
+      drawScene(now / 1000);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
